@@ -24,8 +24,8 @@
 */
 ?>
 <?php require('_guard.php'); ?>
-  <div class="container collapse show notransition" id="addincident" data-bs-parent="#actions">
-    <h6 class="my-3">Welcome, <?=e($_SESSION['firstname'])?>!</h6>
+  <div class="container collapse show notransition" id="addincident" data-bs-parent="#adminpanels">
+    <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
     <h1 class="my-3">Add an incident</h1>
     <button type="button" class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#messagestylemodal">View Style Guide and Examples</button>
     <form action="addincident.php" method="post">
@@ -42,8 +42,9 @@
           <b>WARNING: It appears you might have a placeholder in your incident description.</b><br>Placeholders are marked with square brackets and question marks, like [this?]. Did you replace all of the placeholders yet?
         </div>
       </div>
-      <div class="mb-3">
-        <label for="addincidentaffected" name="addincidentaffected" class="form-label">Affected Services<span class="required">*</span></label>
+      <fieldset class="mb-3" aria-describedby="addincidentaffectedhint">
+        <legend class="form-label fs-6">Affected Services<span class="required">*</span></legend>
+        <p class="form-text" id="addincidentaffectedhint">Choose at least one service.</p>
 <?php
 $servicegroupsql = 'SELECT servicegroups.servicegroup_id, servicegroups.servicegroup_name FROM servicegroups ORDER BY servicegroup_name ASC';
 $servicegroupresult = $db->all($servicegroupsql);
@@ -63,7 +64,7 @@ if ($servicegroupresult !== []) {
         echo '<div class="form-check"><input class="form-check-input" type="checkbox" value="' . e($servicerow['service_id']) . '" id="servicecheck' . e($servicerow['service_id']) . '" name="affectedservices[]"><label class="form-check-label" for="servicecheck' . e($servicerow['service_id']) . '">' . e($servicerow['service_name']) . '</label></div>';
       }
     } else {
-      echo '<div class="form-check"><input class="form-check-input" type="checkbox" value="" id="servicecheckdisabled" disabled required><label class="form-check-label" for="servicecheckdisabled"></div>';
+      echo '<p class="text-muted mb-0">No services in this group</p>';
     }
     echo '</div>';
     echo '</div>';
@@ -72,7 +73,7 @@ if ($servicegroupresult !== []) {
   echo '</div>';
 }
 ?>
-      </div>
+      </fieldset>
       <div class="mb-3">
         <label for="outageseverity" name="outageseverity" class="form-label">Outage Severity<span class="required">*</span></label>
         <select id="outageseverity" name="outageseverity" class="form-control" required>

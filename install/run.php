@@ -11,6 +11,11 @@
 // (install/schema/<driver>.sql), seeds settings, and creates the root administrator.
 // Upgrades of existing installs use upgrade.php instead.
 
+// Printed first so that the early exits below are also inside a titled document.
+echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+  . '<meta name="viewport" content="width=device-width, initial-scale=1">'
+  . '<title>Installation - Status Page</title></head><body><h1>Status page installation</h1>';
+
 if (($_POST['installconfirm'] ?? '') !== 'true') {
   die('Installation continue not confirmed. Exiting now.');
 }
@@ -133,9 +138,11 @@ echo '======== END INSTALLATION LOG ========<br><br>';
 Installation has finished successfully!<br>
 Here are some next steps to continue configuration.<br>
 <ul>
-  <li>You should delete the install directory to prevent these settings from being overwritten.<li>
+  <li>You should delete the install directory to prevent these settings from being overwritten.</li>
   <li>Log into the admin portal by clicking at the link in the footer, then log in using the username and password you just configured.</li>
   <li>Configure your site settings by clicking on System Settings in the admin portal, like your feedback webpage or link, privacy policy, header image URL, Google Analytics measurement ID, and welcome message.</li>
   <li>Add some service groups.</li>
   <li>After you've added some service groups, add some services. (Services need to be a member of a service group.)</li>
 </ul>
+</body>
+</html>

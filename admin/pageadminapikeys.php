@@ -24,8 +24,8 @@
 */
 ?>
 <?php require('_guard.php'); ?>
-  <div class="container collapse notransition" id="serviceapikeys" data-bs-parent="#actions">
-    <h6 class="my-3">Welcome, <?=e($_SESSION['firstname'])?>!</h6>
+  <div class="container collapse notransition" id="serviceapikeys" data-bs-parent="#adminpanels">
+    <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
     <h1 class="my-3">Manage Service API Keys</h1>
     <form action="newserviceapikey.php" method="post">
       <label for="newapikeyname" class="form-label mb-3">New Key Nickname</label>
@@ -35,6 +35,7 @@
     <button type="button" class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#apiguide">API Guide</button>
     <hr class="my-3">
     <h2 class="my-3">Service API Keys</h2>
+    <div class="table-responsive">
     <table class="table table-striped table-hover">
       <thead>
         <tr>
@@ -58,7 +59,7 @@ if ($serviceapiresult !== []) {
             <p><?=e($serviceapirow['user_first_name'])?>&nbsp;<?=e($serviceapirow['user_last_name'])?></p>
           </td>
           <td>
-            <button type="button" class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#serviceapi<?=e($serviceapirow['apikeys_id'])?>delete"><i class="fa-solid fa-xmark text-danger"></i></button>
+            <button type="button" class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#serviceapi<?=e($serviceapirow['apikeys_id'])?>delete" aria-label="Revoke key <?=e($serviceapirow['apikeys_nickname'])?>"><i class="fa-solid fa-xmark text-danger" aria-hidden="true"></i></button>
           </td>
         </tr>
 <?php
@@ -69,4 +70,5 @@ if ($serviceapiresult !== []) {
 ?>
       </tbody>
     </table>
+    </div>
   </div>

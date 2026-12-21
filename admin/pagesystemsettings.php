@@ -24,8 +24,8 @@
 */
 ?>
 <?php require('_guard.php'); ?>
-<div class="container collapse notransition" id="systemsettings" data-bs-parent="#actions">
-  <h6 class="my-3">Welcome, <?=e($_SESSION['firstname'])?>!</h6>
+<div class="container collapse notransition" id="systemsettings" data-bs-parent="#adminpanels">
+  <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
   <h1 class="my-3">System Settings</h1>
   <div class="rounded border p-3 my-2">
     <p>General System Settings</p>
@@ -36,10 +36,10 @@
 <?php
 $organization = getSetting($db, 'footer_org');
 ?>
-        <input type="text" id="organizationupdate" name="setting_value" class="form-control" placeholder="Organization" aria-label="Organization" aria-describedby="Organization" value="<?=e($organization)?>">
+        <input type="text" id="organizationupdate" aria-describedby="organizationupdatehelp" name="setting_value" class="form-control" placeholder="Organization" value="<?=e($organization)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>This text is used for the copyright owner and some other filler texts.</small></p>
+      <p id="organizationupdatehelp" class="text-muted mb-3"><small>This text is used for the copyright owner and some other filler texts.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-org_link" value="org_link">
@@ -48,10 +48,10 @@ $organization = getSetting($db, 'footer_org');
 <?php
 $orglink = getSetting($db, 'org_link');
 ?>
-        <input type="text" id="orglinkupdate" name="setting_value" class="form-control" placeholder="Organization Link" aria-label="Organization Link" aria-describedby="Organization Link" value="<?=e($orglink)?>">
+        <input type="text" id="orglinkupdate" aria-describedby="orglinkupdatehelp" name="setting_value" class="form-control" placeholder="Organization Link" value="<?=e($orglink)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>This address is linked to from the footer bar when your organization name is clicked.</small></p>
+      <p id="orglinkupdatehelp" class="text-muted mb-3"><small>This address is linked to from the footer bar when your organization name is clicked.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-feedback_link" value="feedback_link">
@@ -60,10 +60,10 @@ $orglink = getSetting($db, 'org_link');
 <?php
 $feedbacklink = getSetting($db, 'feedback_link');
 ?>
-        <input type="text" id="feedbacklinkupdate" name="setting_value" class="form-control" placeholder="Feedback Link" aria-label="Feedback Link" aria-describedby="Feedback Link" value="<?=e($feedbacklink)?>">
+        <input type="text" id="feedbacklinkupdate" aria-describedby="feedbacklinkupdatehelp" name="setting_value" class="form-control" placeholder="Feedback Link" value="<?=e($feedbacklink)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>This address is linked to under Feedback in the footer. It should either be a web address or a <code>mailto:</code>.</small></p>
+      <p id="feedbacklinkupdatehelp" class="text-muted mb-3"><small>This address is linked to under Feedback in the footer. It should either be a web address or a <code>mailto:</code>.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-privacy_policy_link" value="privacy_policy_link">
@@ -72,10 +72,10 @@ $feedbacklink = getSetting($db, 'feedback_link');
 <?php
 $privacypolicylink = getSetting($db, 'privacy_policy_link');
 ?>
-        <input type="text" id="privacypolicylinkupdate" name="setting_value" class="form-control" placeholder="Privacy Policy Link" aria-label="Privacy Policy Link" aria-describedby="Privacy Policy Link" value="<?=e($privacypolicylink)?>">
+        <input type="text" id="privacypolicylinkupdate" aria-describedby="privacypolicylinkupdatehelp" name="setting_value" class="form-control" placeholder="Privacy Policy Link" value="<?=e($privacypolicylink)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>This address is linked to under Privacy Policy in the footer.</small></p>
+      <p id="privacypolicylinkupdatehelp" class="text-muted mb-3"><small>This address is linked to under Privacy Policy in the footer.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-header_image_location" value="header_image_location">
@@ -84,10 +84,10 @@ $privacypolicylink = getSetting($db, 'privacy_policy_link');
 <?php
 $headerimage = getSetting($db, 'header_image_location');
 ?>
-        <input type="text" id="headerimageupdate" name="setting_value" class="form-control" placeholder="Header Image URL" aria-label="Header Image URL" aria-describedby="Header Image URL" value="<?=e($headerimage)?>">
+        <input type="text" id="headerimageupdate" aria-describedby="headerimageupdatehelp" name="setting_value" class="form-control" placeholder="Header Image URL" value="<?=e($headerimage)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>This address should point to a logo or logotype for your organization. Valid extensions include <code>png</code>, <code>webp</code>, and <code>jpg</code>.</small></p>
+      <p id="headerimageupdatehelp" class="text-muted mb-3"><small>This address should point to a logo or logotype for your organization. Valid extensions include <code>png</code>, <code>webp</code>, and <code>jpg</code>.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-get_help_destination" value="get_help_destination">
@@ -96,10 +96,10 @@ $headerimage = getSetting($db, 'header_image_location');
 <?php
 $gethelpdestination = getSetting($db, 'get_help_destination');
 ?>
-        <input type="text" id="gethelpupdate" name="setting_value" class="form-control" placeholder="Get Help Destination" aria-label="Get Help Destination" aria-describedby="Get Help Destination" value="<?=e($gethelpdestination)?>">
+        <input type="text" id="gethelpupdate" aria-describedby="gethelpupdatehelp" name="setting_value" class="form-control" placeholder="Get Help Destination" value="<?=e($gethelpdestination)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>This address is linked to the 'Get Help' button in the header.</small></p>
+      <p id="gethelpupdatehelp" class="text-muted mb-3"><small>This address is linked to the 'Get Help' button in the header.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-pes_description" value="pes_description">
@@ -108,10 +108,10 @@ $gethelpdestination = getSetting($db, 'get_help_destination');
 <?php
 $pesdescription = getSetting($db, 'pes_description');
 ?>
-        <input type="text" id="pesdescriptionupdate" name="setting_value" class="form-control" placeholder="PES Description" aria-label="PES Description" aria-describedby="PES Description" value="<?=e($pesdescription)?>">
+        <input type="text" id="pesdescriptionupdate" aria-describedby="pesdescriptionupdatehelp" name="setting_value" class="form-control" placeholder="PES Description" value="<?=e($pesdescription)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>This text is printed as a description for the post-event summary page.</small></p>
+      <p id="pesdescriptionupdatehelp" class="text-muted mb-3"><small>This text is printed as a description for the post-event summary page.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-about_this_site" value="about_this_site">
@@ -120,10 +120,10 @@ $pesdescription = getSetting($db, 'pes_description');
 <?php
 $aboutthissite = getSetting($db, 'about_this_site');
 ?>
-        <input type="text" id="aboutthissiteupdate" name="setting_value" class="form-control" placeholder="About this site" aria-label="About this site" aria-describedby="About this site" value="<?=e($aboutthissite)?>">
+        <input type="text" id="aboutthissiteupdate" aria-describedby="aboutthissiteupdatehelp" name="setting_value" class="form-control" placeholder="About this site" value="<?=e($aboutthissite)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>This text is printed on the status page as a reference for readers. If left blank, this section will not print.</small></p>
+      <p id="aboutthissiteupdatehelp" class="text-muted mb-3"><small>This text is printed on the status page as a reference for readers. If left blank, this section will not print.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-meta_description" value="meta_description">
@@ -132,10 +132,10 @@ $aboutthissite = getSetting($db, 'about_this_site');
 <?php
 $metadescription = getSetting($db, 'meta_description');
 ?>
-        <input type="text" id="metadescriptionupdate" name="setting_value" class="form-control" placeholder="Meta Description" aria-label="Meta Description" aria-describedby="Meta description" value="<?=e($metadescription)?>">
+        <input type="text" id="metadescriptionupdate" aria-describedby="metadescriptionupdatehelp" name="setting_value" class="form-control" placeholder="Meta Description" value="<?=e($metadescription)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>This text is provided for search engines as the site description in a meta tag. If left blank, no description will be provided in the document head.</small></p>
+      <p id="metadescriptionupdatehelp" class="text-muted mb-3"><small>This text is provided for search engines as the site description in a meta tag. If left blank, no description will be provided in the document head.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-ga_measurement_id" value="ga_measurement_id">
@@ -144,10 +144,10 @@ $metadescription = getSetting($db, 'meta_description');
 <?php
 $gameasurementid = getSetting($db, 'ga_measurement_id');
 ?>
-        <input type="text" id="gameasurementidupdate" name="setting_value" class="form-control" placeholder="GA Measurement ID" aria-label="GA Measurement ID" aria-describedby="Google Analytics Measurement ID" value="<?=e($gameasurementid)?>">
+        <input type="text" id="gameasurementidupdate" aria-describedby="gameasurementidupdatehelp" name="setting_value" class="form-control" placeholder="GA Measurement ID" value="<?=e($gameasurementid)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>Paste your Google Analytics measurement ID here. If you do not use Google Analytics, leave this blank.</small></p>
+      <p id="gameasurementidupdatehelp" class="text-muted mb-3"><small>Paste your Google Analytics measurement ID here. If you do not use Google Analytics, leave this blank.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-welcome_message" value="welcome_message">
@@ -156,10 +156,10 @@ $gameasurementid = getSetting($db, 'ga_measurement_id');
 <?php
 $welcomemessage = getSetting($db, 'welcome_message');
 ?>
-        <input type="text" id="welcomemessageupdate" name="setting_value" class="form-control" placeholder="Welcome Message" aria-label="Welcome Message" aria-describedby="Welcome Message" value="<?=e($welcomemessage)?>">
+        <input type="text" id="welcomemessageupdate" aria-describedby="welcomemessageupdatehelp" name="setting_value" class="form-control" placeholder="Welcome Message" value="<?=e($welcomemessage)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>If this welcome message is set, a modal will open with the message text on status page load.</small></p>
+      <p id="welcomemessageupdatehelp" class="text-muted mb-3"><small>If this welcome message is set, a modal will open with the message text on status page load.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-timezone" value="timezone">
@@ -186,20 +186,20 @@ foreach (timezone_identifiers_list() as $timezonerow) {
       <label for="auditpolicyupdate" class="form-label">Audit logging</label>
       <div class="input-group">
 <?php $activeaudit = getSetting($db, 'audit_policy') === 'soft' ? 'soft' : 'strict'; ?>
-        <select class="form-control" name="setting_value" id="auditpolicyupdate">
+        <select class="form-control" name="setting_value" id="auditpolicyupdate" aria-describedby="auditpolicyupdatehelp">
           <option value="strict"<?=$activeaudit === 'strict' ? ' selected' : ''?>>Strict: stop the action if its audit entry cannot be written</option>
           <option value="soft"<?=$activeaudit === 'soft' ? ' selected' : ''?>>Soft: carry on and record the failure in the server log</option>
         </select>
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>Strict is the default and is recommended. Only superusers can change this. The change is recorded under the policy in force before it.</small></p>
+      <p id="auditpolicyupdatehelp" class="text-muted mb-3"><small>Strict is the default and is recommended. Only superusers can change this. The change is recorded under the policy in force before it.</small></p>
     </form>
 <?php endif; ?>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-plannedfuturedays" value="plannedfuturedays">
       <label for="plannedfuturedaysupdate" class="form-label">Planned Maintenance Preview Days</label>
       <div class="input-group">
-        <select class="form-control" name="setting_value" id="plannedfuturedaysupdate">
+        <select class="form-control" name="setting_value" id="plannedfuturedaysupdate" aria-describedby="plannedfuturedaysupdatehelp">
 <?php
 $activeplannedfutureday = getSetting($db, 'plannedfuturedays');
 foreach (array(1, 3, 7, 14, 30, 60) as $dayrange) {
@@ -213,13 +213,13 @@ foreach (array(1, 3, 7, 14, 30, 60) as $dayrange) {
         </select>
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>Planned maintenance messages will not display in the messages until a certain number of days defined here.</small></p>
+      <p id="plannedfuturedaysupdatehelp" class="text-muted mb-3"><small>Planned maintenance messages will not display in the messages until a certain number of days defined here.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-incidenttoshowtimerange" value="incident_to_show_timerange">
       <label for="incidenttoshowtimerangeupdate" class="form-label">Incident To Show Timerange</label>
       <div class="input-group">
-        <select class="form-control" name="setting_value" id="incidenttoshowtimerangeupdate">
+        <select class="form-control" name="setting_value" id="incidenttoshowtimerangeupdate" aria-describedby="incidenttoshowtimerangeupdatehelp">
 <?php
 $activetimerange = getSetting($db, 'incident_to_show_timerange');
 foreach (array(30, 60, 90, 120) as $dayrange) {
@@ -233,7 +233,7 @@ foreach (array(30, 60, 90, 120) as $dayrange) {
         </select>
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>Incidents will no longer display after the number of days defined here.</small></p>
+      <p id="incidenttoshowtimerangeupdatehelp" class="text-muted mb-3"><small>Incidents will no longer display after the number of days defined here.</small></p>
     </form>
   </div>
   <div class="rounded border p-3 my-2">
@@ -258,14 +258,14 @@ if (!empty($spMetaBaseUrl)):
 $enablesso = getSetting($db, 'enable_sso');
 if ($enablesso == 'true') {
 ?>
-<select id="enablessoupdate" name="setting_value" class="form-control">
+<select id="enablessoupdate" aria-describedby="enablessoupdatehelp" name="setting_value" class="form-control">
   <option value="true" selected>Yes</option>
   <option value="false">No</option>
 </select>
 <?php
 } else {
 ?>
-<select id="enablessoupdate" name="setting_value" class="form-control" required>
+<select id="enablessoupdate" aria-describedby="enablessoupdatehelp" name="setting_value" class="form-control" required>
   <option value="true">Yes</option>
   <option value="false" selected>No</option>
 </select>
@@ -274,7 +274,7 @@ if ($enablesso == 'true') {
 ?>
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3" for="baseurlupdate"><small>If this is set to No, then the below settings do not apply.</small></p>
+      <p id="enablessoupdatehelp" class="text-muted mb-3"><small>If this is set to No, then the below settings do not apply.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-service_provider_base_url" value="service_provider_base_url">
@@ -283,10 +283,10 @@ if ($enablesso == 'true') {
 <?php
 $spBaseUrl = getSetting($db, 'service_provider_base_url');
 ?>
-        <input type="text" id="baseurlupdate" name="setting_value" class="form-control" placeholder="Service Provider Base URL" aria-label="Service Provider Base URL" aria-describedby="Service Provider Base URL" value="<?=e($spBaseUrl)?>" required>
+        <input type="text" id="baseurlupdate" aria-describedby="baseurlupdatehelp" name="setting_value" class="form-control" placeholder="Service Provider Base URL" value="<?=e($spBaseUrl)?>" required>
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3" for="baseurlupdate"><small>This should be set to the FQDN of the server running this software without the trailing slash.</small></p>
+      <p id="baseurlupdatehelp" class="text-muted mb-3"><small>This should be set to the FQDN of the server running this software without the trailing slash.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-name_id_format" value="name_id_format">
@@ -295,10 +295,10 @@ $spBaseUrl = getSetting($db, 'service_provider_base_url');
 <?php
 $NameIDFormat = getSetting($db, 'name_id_format');
 ?>
-        <input type="text" id="nameidformatupdate" name="setting_value" class="form-control" placeholder="Name ID Format" aria-label="Name ID Format" aria-describedby="Name ID Format" value="<?=e($NameIDFormat)?>" required>
+        <input type="text" id="nameidformatupdate" aria-describedby="nameidformatupdatehelp" name="setting_value" class="form-control" placeholder="Name ID Format" value="<?=e($NameIDFormat)?>" required>
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3" for="nameidformatupdate"><small>If you are not sure, use <code>urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified</code>.</small></p>
+      <p id="nameidformatupdatehelp" class="text-muted mb-3"><small>If you are not sure, use <code>urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified</code>.</small></p>
     </form>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-entity_id" value="entity_id">
@@ -307,7 +307,7 @@ $NameIDFormat = getSetting($db, 'name_id_format');
 <?php
 $entityid = getSetting($db, 'entity_id');
 ?>
-        <input type="text" id="entityidupdate" name="setting_value" class="form-control" placeholder="Entity ID" aria-label="Entity ID" aria-describedby="Entity ID" value="<?=e($entityid)?>" required>
+        <input type="text" id="entityidupdate" name="setting_value" class="form-control" placeholder="Entity ID" value="<?=e($entityid)?>" required>
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
     </form>
@@ -318,7 +318,7 @@ $entityid = getSetting($db, 'entity_id');
 <?php
 $ssoservice = getSetting($db, 'sso_service');
 ?>
-        <input type="text" id="ssoserviceupdate" name="setting_value" class="form-control" placeholder="SSO Service" aria-label="SSO Service" aria-describedby="SSO Service" value="<?=e($ssoservice)?>" required>
+        <input type="text" id="ssoserviceupdate" name="setting_value" class="form-control" placeholder="SSO Service" value="<?=e($ssoservice)?>" required>
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
     </form>
@@ -329,7 +329,7 @@ $ssoservice = getSetting($db, 'sso_service');
 <?php
 $sloservice = getSetting($db, 'slo_service');
 ?>
-        <input type="text" id="sloserviceupdate" name="setting_value" class="form-control" placeholder="SLO Service" aria-label="SLO Service" aria-describedby="SLO Service" value="<?=e($sloservice)?>" required>
+        <input type="text" id="sloserviceupdate" name="setting_value" class="form-control" placeholder="SLO Service" value="<?=e($sloservice)?>" required>
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
     </form>
@@ -339,10 +339,9 @@ $sloservice = getSetting($db, 'slo_service');
 <?php
 $x509certificate = getSetting($db, 'x509cert');
 ?>
-      <textarea id="x509certificateupdate" name="setting_value" class="form-control font-monospace mb-2" rows="4"
-        placeholder="Paste the base64-encoded certificate content here (without -----BEGIN/END CERTIFICATE----- headers)"
-        aria-label="X509 Certificate" required><?=htmlspecialchars($x509certificate ?? '')?></textarea>
-      <p class="text-muted mb-2"><small>Paste the raw base64-encoded certificate body provided by your IdP. Do <strong>not</strong> include the <code>-----BEGIN CERTIFICATE-----</code> / <code>-----END CERTIFICATE-----</code> header and footer lines.</small></p>
+      <textarea id="x509certificateupdate" aria-describedby="x509certificateupdatehelp" name="setting_value" class="form-control font-monospace mb-2" rows="4"
+        placeholder="Paste the base64-encoded certificate content here (without -----BEGIN/END CERTIFICATE----- headers)" required><?=htmlspecialchars($x509certificate ?? '')?></textarea>
+      <p id="x509certificateupdatehelp" class="text-muted mb-2"><small>Paste the raw base64-encoded certificate body provided by your IdP. Do <strong>not</strong> include the <code>-----BEGIN CERTIFICATE-----</code> / <code>-----END CERTIFICATE-----</code> header and footer lines.</small></p>
       <button class="btn btn-primary" type="submit">Submit</button>
     </form>
     <form action="updatesettings.php" method="post">
@@ -352,12 +351,11 @@ $x509certificate = getSetting($db, 'x509cert');
 <?php
 $samlemailattr = getSetting($db, 'saml_email_attribute');
 ?>
-        <input type="text" id="samlemailattributeupdate" name="setting_value" class="form-control"
-          placeholder="e.g. email, mail, or a full URN attribute name (optional)"
-          aria-label="SAML Email Attribute" value="<?=htmlspecialchars($samlemailattr)?>">
+        <input type="text" id="samlemailattributeupdate" aria-describedby="samlemailattributeupdatehelp" name="setting_value" class="form-control"
+          placeholder="e.g. email, mail, or a full URN attribute name (optional)" value="<?=htmlspecialchars($samlemailattr)?>">
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
-      <p class="text-muted mb-3"><small>
+      <p id="samlemailattributeupdatehelp" class="text-muted mb-3"><small>
         The name of the SAML attribute whose value holds the user's email address
         (e.g. <code>email</code>, <code>mail</code>, or
         <code>http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress</code>).

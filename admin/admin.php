@@ -29,16 +29,16 @@ use OTPHP\TOTP;
 ?>
 <link href="../assets/quill/quill.snow.css" rel="stylesheet">
 <script src="../assets/quill/quill.js"></script>
-<div class="d-flex flex-row" style="margin-bottom: 40px;" id="actions">
-  <div class="d-flex flex-column flex-shrink-0 p-3 bg-light" style="width: 280px;">
+<div class="d-flex flex-column flex-md-row" style="margin-bottom: 40px;" id="actions">
+  <nav class="admin-sidebar d-flex flex-column flex-shrink-0 p-3 bg-light" aria-label="Admin">
     <ul class="list-unstyled ps-0">
       <li class="mb-1">
         <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#incident-collapse" aria-expanded="true">Incidents and Maintenance</button>
         <div class="collapse show" id="incident-collapse">
           <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-            <li><a href="#addincident" role="button" data-bs-toggle="collapse" aria-controls="addincident" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">Add Incident</a></li>
-            <li><a href="#updateincident" role="button" data-bs-toggle="collapse" aria-controls="updateincident" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">Update Incident</a></li>
-            <li><a href="#plannedmaintenance" role="button" data-bs-toggle="collapse" aria-controls="plannedmaintenance" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">Planned Maintenance</a></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#addincident" aria-controls="addincident" aria-expanded="true" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded" aria-current="page">Add Incident</button></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#updateincident" aria-controls="updateincident" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Update Incident</button></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#plannedmaintenance" aria-controls="plannedmaintenance" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Planned Maintenance</button></li>
           </ul>
         </div>
       </li>
@@ -46,8 +46,8 @@ use OTPHP\TOTP;
         <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#service-collapse" aria-expanded="false">Services</button>
         <div class="collapse" id="service-collapse">
           <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-            <li><a href="#manageservices" role="button" data-bs-toggle="collapse" aria-controls="manageservices" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">Manage Services</a></li>
-            <li><a href="#managegroups" role="button" data-bs-toggle="collapse" aria-controls="managegroups" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">Manage Service Groups</a>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#manageservices" aria-controls="manageservices" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Manage Services</button></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#managegroups" aria-controls="managegroups" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Manage Service Groups</button></li>
           </ul>
         </div>
       </li>
@@ -55,7 +55,7 @@ use OTPHP\TOTP;
         <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#pes-collapse" aria-expanded="false">Post-Event Summaries</button>
         <div class="collapse" id="pes-collapse">
           <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-            <li><a href="#pes" role="button" data-bs-toggle="collapse" aria-controls="pes" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">Post-Event Summaries</a></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#pes" aria-controls="pes" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Post-Event Summaries</button></li>
           </ul>
         </div>
       </li>
@@ -63,20 +63,20 @@ use OTPHP\TOTP;
         <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#system-collapse" aria-expanded="false">System</button>
         <div class="collapse" id="system-collapse">
           <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-            <li><a href="#systemsettings" role="button" data-bs-toggle="collapse" aria-controls="systemsettings" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">System Settings</a></li>
-            <li><a href="#adminuser" role="button" data-bs-toggle="collapse" aria-controls="adminuser" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">Admin Users</a></li>
-            <li><a href="#serviceapikeys" role="button" data-bs-toggle="collapse" aria-controls="serviceapikeys" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">Service API Keys</a></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#systemsettings" aria-controls="systemsettings" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">System Settings</button></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#adminuser" aria-controls="adminuser" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Admin Users</button></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#serviceapikeys" aria-controls="serviceapikeys" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Service API Keys</button></li>
           </ul>
         </div>
       </li>
-      <li class="border-top my-3"></li>
+      <li class="border-top my-3" aria-hidden="true"></li>
       <li class="mb-1">
-        <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#account-collapse" aria-expanded="false">Account</button>
+        <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#account-collapse" aria-expanded="true">Account</button>
         <div class="collapse show" id="account-collapse">
           <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-            <li><a href="#updatepassword" role="button" data-bs-toggle="collapse" aria-controls="updatepassword" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">Update Password</a></li>
-            <li><a href="#apikeys" role="button" data-bs-toggle="collapse" aria-controls="apikeys" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">API Keys</a></li>
-            <li><a href="logout.php" class="link-body-emphasis d-inline-flex text-decoration-none rounded" aria-current="page">Log out</a>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#updatepassword" aria-controls="updatepassword" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Update Password</button></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#apikeys" aria-controls="apikeys" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">API Keys</button></li>
+            <li><a href="logout.php" class="link-body-emphasis d-inline-flex text-decoration-none rounded">Log out</a></li>
           </ul>
         </div>
       </li>
@@ -84,7 +84,8 @@ use OTPHP\TOTP;
         <p class="small text-muted"><em><?=strtolower(getSetting($db, 'software_version'))?>/<?=strtolower(getSetting($db, 'database_version'))?>/<?=strtolower(gethostname())?></em></p>
       </li>
     </ul>
-  </div>
+  </nav>
+  <div class="flex-grow-1" id="adminpanels" tabindex="-1">
 <?php
 // Page fragments refuse direct requests unless this is defined.
 define('ADMIN_PORTAL', true);
@@ -99,6 +100,9 @@ include('pageadminuser.php');
 include('pageownpassword.php');
 include('pageadminapikeys.php');
 include('pageapikeys.php');
+?>
+  </div>
+<?php
 include('pagemodals.php');
 ?>
 </div>
@@ -136,14 +140,22 @@ include('pagemodals.php');
   transform: rotate(90deg);
 }
 
-.btn-toggle-nav a {
+.btn-toggle-nav a,
+.btn-toggle-nav button {
   padding: .1875rem .5rem;
   margin-top: .125rem;
   margin-left: 1.25rem;
 }
 .btn-toggle-nav a:hover,
-.btn-toggle-nav a:focus {
+.btn-toggle-nav a:focus,
+.btn-toggle-nav button:hover,
+.btn-toggle-nav button:focus {
   background-color: var(--bs-tertiary-bg);
+}
+
+.btn-toggle-nav button[aria-current="page"] {
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .scrollarea {

@@ -24,28 +24,30 @@
 */
 ?>
 <?php require('_guard.php'); ?>
-  <div class="container collapse notransition" id="updatepassword" data-bs-parent="#actions">
-    <h6 class="my-3">Welcome, <?=e($_SESSION['firstname'])?>!</h6>
+  <div class="container collapse notransition" id="updatepassword" data-bs-parent="#adminpanels">
+    <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
     <h1 class="my-3">Change Your Password</h1>
     <form action="updateownpassword.php" method="post">
       <div class="mb-3">
         <label for="oldpassword" class="form-label">Old Password<span class="required">*</span></label>
-        <input type="password" class="form-control" id="oldpassword" name="oldpassword" required>
+        <input type="password" class="form-control" id="oldpassword" name="oldpassword" autocomplete="current-password" required>
       </div>
       <div class="mb-3">
         <label for="updateownpassword" class="form-label">New Password<span class="required">*</span></label>
-        <input type="password" class="form-control" id="updateownpassword" name="updateownpassword" required>
+        <input type="password" class="form-control" id="updateownpassword" name="updateownpassword" autocomplete="new-password" required>
       </div>
       <div class="mb-3">
         <label for="updateownpasswordconfirm" class="form-label">New Password Confirm<span class="required">*</span></label>
-        <input type="password" class="form-control" id="updateownpasswordconfirm" name="updateownpasswordconfirm" required>
+        <input type="password" class="form-control" id="updateownpasswordconfirm" name="updateownpasswordconfirm" autocomplete="new-password" required>
       </div>
       <button type="submit" class="btn btn-primary">Submit Password Change</button>
     </form>
     <hr class="my-3">
     <form action="verifytotpenrollment.php" method="post" class="mt-3">
       <div class="mb-3">
-        <h1 class="my-3">Time-Based One Time Passcode 2FA</h1>
+        <h2 class="my-3">Time-Based One Time Passcode 2FA</h2>
+        <fieldset>
+        <legend class="fs-6">Two-factor authentication setting</legend>
 <?php
 $row = $db->one('SELECT user_totpenabled FROM users WHERE user_id = ?', [(int)$_SESSION['id']]);
 $isenrolled = $row['user_totpenabled'];
@@ -67,6 +69,7 @@ if ($isenrolled == 1) {
 <?php
 }
 ?>
+        </fieldset>
       </div>
       <button type="submit" class="btn btn-primary">Submit TOTP 2FA Settings</button>
       <p>If you need a new client secret, disable, then reenable TOTP 2FA.</p>

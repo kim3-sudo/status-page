@@ -1,10 +1,13 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Install Status Page</title>
     <!-- Installer version 0.0.4 -->
   </head>
   <body>
+    <main>
     <h1>Install this status page software</h1>
     <h2>Prerequisites</h2>
     <p>YOU ARE FULLY RESPONSIBLE FOR CHECKING PREREQUISITES. The current version of the installation script does NOT check prerequisites for you!</p>
@@ -133,5 +136,6 @@ foreach (timezone_identifiers_list() as $row) {
       <p>This installer will prepare software version <?=htmlspecialchars(SOFTWARE_VERSION)?> and database version <?=htmlspecialchars(DATABASE_VERSION)?> for use.</p>
       <button type="submit">Install Now</button>
     </form>
+    </main>
   </body>
 </html>

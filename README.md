@@ -118,19 +118,4 @@ The script works only from the command line and refuses web requests.
 
 ## Software Versions
 
-When new software versions are released, they will contain a new software version number and code name. In general, here's how the numbering scheme works.
-
-```
-0.0.1a (`Hopewell`)
-│ │ ││       └─── Code name
-│ │ │└─────────── Build number
-│ │ └──────────── Revision number
-│ └────────────── Minor version number
-└──────────────── Major version number
-```
-
-- Major version updates are generally not going to be compatible with previous versions, and they may require full reinstalls.
-- Minor version updates are generally going to include database updates, and they may require additional tables or constraints to be added to the database.
-- Revision updates are generally compatible with previous versions and should be drop-in replacements. They replace major bugs and introduce new features.
-- Build updates are generally compatible with previous versions and should be drop-in replacements. They replace minor bugs.
-- The code name changes with each new version number.
+We use semantic versioning.

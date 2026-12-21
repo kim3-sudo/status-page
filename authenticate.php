@@ -58,7 +58,7 @@ if ($user !== null) {
       echo '<input type="hidden" name="lastname" value="' . htmlspecialchars($lastname) . '">';
       echo '<input type="hidden" name="suflag" value="' . htmlspecialchars($suflag) . '">';
       echo '<label for="totpcode" class="form-label mt-2">Two-Factor Authentication: Enter One-Time Passcode</label>';
-      echo '<input type="number" max="9999999" name="totpcode" placeholder="0000000" class="form-control mt-2">';
+      echo '<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" id="totpcode" name="totpcode" placeholder="0000000" class="form-control mt-2">';
       echo '<button type="submit" class="btn btn-primary mt-2" role="button">Authenticate Two-Factor</button>';
       echo '</form>';
     } else {

@@ -24,8 +24,8 @@
 */
 ?>
 <?php require('_guard.php'); ?>
-  <div class="container collapse notransition" id="updateincident" data-bs-parent="#actions">
-    <h6 class="my-3">Welcome, <?=e($_SESSION['firstname'])?>!</h6>
+  <div class="container collapse notransition" id="updateincident" data-bs-parent="#adminpanels">
+    <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
     <h1 class="my-3">Update an incident</h1>
     <button type="button" class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#messagestylemodal">View Style Guide and Examples</button>
     <form action="updateincident.php" method="post">

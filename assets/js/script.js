@@ -20,8 +20,40 @@
     window.gtag('config', gaId);
   }
 
-  // Tooltips.
-  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new bootstrap.Tooltip(el));
+  // Tooltips. Shown on hover and keyboard focus. They stay open while the pointer is
+  // over them and close with Esc (WCAG 1.4.13), so the triggers are handled here.
+  const tooltips = Array.from(document.querySelectorAll('[data-bs-toggle="tooltip"]')).map((el) => {
+    const tooltip = new bootstrap.Tooltip(el, { trigger: 'manual' });
+    let timer;
+    const show = () => {
+      clearTimeout(timer);
+      // Bootstrap rebuilds an open tooltip on show(), so only show a closed one.
+      if (!el.hasAttribute('aria-describedby')) {
+        tooltip.show();
+      }
+    };
+    const hideSoon = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => tooltip.hide(), 150);
+    };
+    el.addEventListener('mouseenter', show);
+    el.addEventListener('mouseleave', hideSoon);
+    el.addEventListener('focus', show);
+    el.addEventListener('blur', hideSoon);
+    el.addEventListener('shown.bs.tooltip', () => {
+      const tip = document.getElementById(el.getAttribute('aria-describedby'));
+      if (tip) {
+        tip.addEventListener('mouseenter', show);
+        tip.addEventListener('mouseleave', hideSoon);
+      }
+    });
+    return tooltip;
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      tooltips.forEach((tooltip) => tooltip.hide());
+    }
+  });
 
   // "Go back" buttons.
   document.querySelectorAll('[data-history-back]').forEach((el) => {
@@ -36,12 +68,28 @@
 
   function filterServices(rawQuery) {
     const query = rawQuery.trim().toLowerCase();
+    let count = 0;
     document.querySelectorAll('.accordion-collapse').forEach((panel) => {
-      const matches = Array.from(panel.querySelectorAll('.servicehead')).some(
+      const found = Array.from(panel.querySelectorAll('.servicehead')).filter(
         (heading) => (heading.textContent || '').toLowerCase().includes(query)
-      );
-      panel.classList.toggle('collapse', !matches);
+      ).length;
+      count += found;
+      // Set the state Bootstrap reads and the state the button announces together.
+      panel.classList.toggle('show', found > 0);
+      const button = document.querySelector(`[data-bs-target="#${panel.id}"]`);
+      if (button) {
+        button.classList.toggle('collapsed', found === 0);
+        button.setAttribute('aria-expanded', String(found > 0));
+      }
     });
+    const status = document.getElementById('searchstatus');
+    if (status) {
+      let message = '';
+      if (query !== '') {
+        message = count === 0 ? 'No services match' : `${count} ${count === 1 ? 'service matches' : 'services match'}`;
+      }
+      status.textContent = message;
+    }
   }
 
   // Welcome message. It opens on each page load until the visitor chooses

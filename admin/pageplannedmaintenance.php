@@ -24,8 +24,8 @@
 */
 ?>
 <?php require('_guard.php'); ?>
-  <div class="container collapse notransition" id="plannedmaintenance" data-bs-parent="#actions">
-    <h6 class="my-3">Welcome, <?=e($_SESSION['firstname'])?>!</h6>
+  <div class="container collapse notransition" id="plannedmaintenance" data-bs-parent="#adminpanels">
+    <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
     <h1 class="my-3">Planned Maintenance</h1>
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#messagestylemodal">View Style Guide and Examples</button>
     <form action="addplannedmaintenance.php" method="post">
@@ -48,8 +48,9 @@
           <b>WARNING: It appears you might have a placeholder in your incident description.</b><br>Placeholders are marked with square brackets and question marks, like [this?]. Did you replace all of the placeholders yet?
         </div>
       </div>
-      <div class="mb-3">
-        <label for="plannedmaintenanceaffected" class="form-label">Affected Services<span class="required">*</span></label>
+      <fieldset class="mb-3" aria-describedby="plannedmaintenanceaffectedhint">
+        <legend class="form-label fs-6">Affected Services<span class="required">*</span></legend>
+        <p class="form-text" id="plannedmaintenanceaffectedhint">Choose at least one service.</p>
 <?php
 $servicegroupsql = 'SELECT servicegroups.servicegroup_id, servicegroups.servicegroup_name FROM servicegroups ORDER BY servicegroup_name ASC';
 $servicegroupresult = $db->all($servicegroupsql);
@@ -66,10 +67,10 @@ if ($servicegroupresult !== []) {
     $serviceresult = $db->all($servicesql);
     if ($serviceresult !== []) {
       foreach ($serviceresult as $servicerow) {
-        echo '<div class="form-check"><input class="form-check-input" type="checkbox" value="' . e($servicerow['service_id']) . '" id="serviceupdatecheck' . e($servicerow['service_id']) . '" name="plannedmaintenanceaffectedservices[]"><label class="form-check-label" for="servicecheck' . e($servicerow['service_id']) . '">' . e($servicerow['service_name']) . '</label></div>';
+        echo '<div class="form-check"><input class="form-check-input" type="checkbox" value="' . e($servicerow['service_id']) . '" id="serviceupdatecheck' . e($servicerow['service_id']) . '" name="plannedmaintenanceaffectedservices[]"><label class="form-check-label" for="serviceupdatecheck' . e($servicerow['service_id']) . '">' . e($servicerow['service_name']) . '</label></div>';
       }
     } else {
-      echo '<div class="form-check"><input class="form-check-input" type="checkbox" value="" id="servicecheckdisabled" disabled required><label class="form-check-label" for="servicecheckdisabled"></div>';
+      echo '<p class="text-muted mb-0">No services in this group</p>';
     }
     echo '</div>';
     echo '</div>';
@@ -78,7 +79,7 @@ if ($servicegroupresult !== []) {
   echo '</div>';
 }
 ?>
-      </div>
+      </fieldset>
       <button class="btn btn-primary" type="submit">Submit</button>
     </form>
   </div>

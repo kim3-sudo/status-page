@@ -27,10 +27,10 @@ if (!function_exists('renderIncidentList')) {
             </p>
             <div class="incident-details incident-item">
               <div class="flex items-start justify-between">
-                <div class="incident-details__header">
-                  <span><i class="fa-solid <?=$icon?>"></i></span>
+                <h3 class="incident-details__header">
+                  <span><i class="fa-solid <?=$icon?>" aria-hidden="true"></i></span>
                   <span class="incident-name"><?=e($incident['description'])?></span>
-                </div>
+                </h3>
               </div>
 <?php if ($beyondHorizon): ?>
               <p><small class="text-muted">This element is not visible unless you are logged in because the event is more than the public display period in the future.</small></p>

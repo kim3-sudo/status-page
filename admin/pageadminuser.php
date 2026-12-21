@@ -24,8 +24,8 @@
 */
 ?>
 <?php require('_guard.php'); ?>
-  <div class="container collapse notransition" id="adminuser" data-bs-parent="#actions">
-    <h6 class="my-3">Welcome, <?=e($_SESSION['firstname'])?>!</h6>
+  <div class="container collapse notransition" id="adminuser" data-bs-parent="#adminpanels">
+    <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
     <h1 class="my-3">Admin Users</h1>
     <h2 class="my-3">Add Users</h2>
     <form action="adduser.php" method="post">
@@ -48,6 +48,7 @@
     </form>
     <hr class="mt-3 mb-3">
     <h2 class="my-3">Modify Admin Users</h2>
+    <div class="table-responsive">
     <table class="table table-striped table-hover">
       <thead>
         <tr>
@@ -74,7 +75,7 @@ if ($userresult !== []) {
     }
 ?>
   </td>
-  <td><button type="button" class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#user<?=e($userrow['user_id'])?>delete"><i class="fa-solid fa-xmark text-danger"></i></button></td>
+  <td><button type="button" class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#user<?=e($userrow['user_id'])?>delete" aria-label="Delete user <?=e($userrow['user_first_name'])?> <?=e($userrow['user_last_name'])?>"><i class="fa-solid fa-xmark text-danger" aria-hidden="true"></i></button></td>
 </tr>
 <?php
   }
@@ -84,4 +85,5 @@ if ($userresult !== []) {
 ?>
       </tbody>
     </table>
+    </div>
   </div>

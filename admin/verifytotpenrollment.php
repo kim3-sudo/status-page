@@ -48,7 +48,7 @@ if ($_POST['totpenabled'] == 1) {
         <form action="updatetotp.php" method="post">
           <input type="hidden" name="otpsecret" value="<?=$otp->getSecret()?>">
           <label for="verifytotp" class="form-label">Verify TOTP to finish enrollment</label>
-          <input type="number" class="form-control" id="verifytotp" name="verifytotp">
+          <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" class="form-control" id="verifytotp" name="verifytotp">
           <button type="submit" class="btn btn-primary mt-3">Verify TOTP</button>
         </form>
 <?php

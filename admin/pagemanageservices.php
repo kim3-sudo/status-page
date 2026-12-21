@@ -24,8 +24,8 @@
 */
 ?>
 <?php require('_guard.php'); ?>
-  <div class="container collapse notransition" id="manageservices" data-bs-parent="#actions">
-    <h6 class="my-3">Welcome, <?=e($_SESSION['firstname'])?>!</h6>
+  <div class="container collapse notransition" id="manageservices" data-bs-parent="#adminpanels">
+    <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
     <h1 class="my-3">Manage services</h1>
     <form action="addservice.php" method="post">
       <div class="mb-3">
@@ -60,6 +60,7 @@ if ($servicegroupresult !== []) {
       <button type="submit" class="btn btn-primary">Submit</button>
     </form>
     <hr class="mt-3 mb-3">
+    <div class="table-responsive">
     <table class="table table-striped table-hover">
       <thead>
         <tr>
@@ -78,7 +79,7 @@ if ($serviceresult !== []) {
 <tr>
   <td><button class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#servicemodal<?=e($servicerow['service_id'])?>"><?=e($servicerow['service_name'])?></button></td>
   <td><?=e($servicerow['servicegroup_name'])?></td>
-  <td><button type="button" class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#servicemodal<?=e($servicerow['service_id'])?>delete"><i class="fa-solid fa-xmark text-danger"></i></button></td>
+  <td><button type="button" class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#servicemodal<?=e($servicerow['service_id'])?>delete" aria-label="Delete service <?=e($servicerow['service_name'])?>"><i class="fa-solid fa-xmark text-danger" aria-hidden="true"></i></button></td>
 </tr>
 <?php
   }
@@ -88,4 +89,5 @@ if ($serviceresult !== []) {
 ?>
       </tbody>
     </table>
+    </div>
   </div>

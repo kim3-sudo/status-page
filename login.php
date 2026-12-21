@@ -33,11 +33,11 @@ include('templates/_header.php');
   <form action="authenticate.php" method="post">
     <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
     <div class="form-floating">
-      <input type="email" class="form-control" id="email" name="email" placeholder="smith10@organization.tld" required>
+      <input type="email" class="form-control" id="email" name="email" placeholder="smith10@organization.tld" autocomplete="username" required>
       <label for="email">Email address</label>
     </div>
     <div class="form-floating">
-      <input type="password" class="form-control" id="password" name="password" placeholder="password" required>
+      <input type="password" class="form-control" id="password" name="password" placeholder="password" autocomplete="current-password" required>
       <label for="password">Password</label>
     </div>
     <button class="w-100 btn btn-lg btn-primary" type="submit">Sign in</button>

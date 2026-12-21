@@ -79,9 +79,9 @@ $welcomeKey = substr(hash('sha256', $welcomeMessage), 0, 16);
 <div class="bg-dark">
   <div class="container-sm">
     <div class="row">
-      <div class="col bg-secondary rounded-4 m-5">
+      <div class="col status-banner border border-secondary rounded-4 m-5">
         <div class="text-light p-4 text-center">
-          <h2><i class="<?=$bannerIconClass?> <?=$banner['icon']?> <?=$banner['class']?>"></i>&nbsp;<?=e($banner['text'])?></h2>
+          <h2><i class="<?=$bannerIconClass?> <?=$banner['icon']?> <?=$banner['class']?>" aria-hidden="true"></i>&nbsp;<?=e($banner['text'])?></h2>
         </div>
       </div>
     </div>
@@ -104,7 +104,9 @@ $welcomeKey = substr(hash('sha256', $welcomeMessage), 0, 16);
     <div class="row">
       <div class="col">
         <div id="accordionsearchbarcontainer">
+          <label for="accordionsearchbar" class="visually-hidden">Search services</label>
           <input type="search" id="accordionsearchbar" placeholder="Search services...">
+          <p class="visually-hidden" role="status" id="searchstatus"></p>
         </div>
         <div class="accordion py-4 m-2" id="statusparent">
 <?php
@@ -129,30 +131,36 @@ foreach ($snapshot['groups'] as $group) {
   if ($group['services'] === []) {
     echo 'No services';
   }
+  if ($group['services'] !== []) {
+    echo '<ul class="list-unstyled mb-0">';
+  }
   foreach ($group['services'] as $service) {
     $badge = serviceStatusDisplay($service['status']);
     $linkurl = safeUrl($service['link']);
 ?>
-                <div class="container px-4 py-2">
+                <li class="container px-4 py-2">
                   <div class="row">
                     <div class="col-8">
-                      <h6 id="service-<?=$service['id']?>-heading" class="servicehead">
-                        <span class="badge <?=e($badge['class'])?>" data-bs-toggle="tooltip" data-bs-title="<?=e($badge['tooltip'])?>"><i class="fa-solid <?=e($badge['icon'])?>"></i>&nbsp;<?=e($badge['label'])?></span>
+                      <div id="service-<?=$service['id']?>-heading" class="servicehead h6 mb-0">
+                        <span class="badge <?=e($badge['class'])?>" data-bs-toggle="tooltip" data-bs-title="<?=e($badge['tooltip'])?>"><i class="fa-solid <?=e($badge['icon'])?>" aria-hidden="true"></i>&nbsp;<?=e($badge['label'])?></span>
                         &nbsp;<?=e($service['name'])?>
 <?php if ((string)$service['description'] !== ''): ?>
-                        &nbsp;<i class="text-muted fa-solid fa-question-circle" data-bs-toggle="tooltip" data-bs-title="<?=e($service['description'])?>"></i>
+                        <button type="button" class="btn btn-link p-0 border-0 lh-1 ms-1 align-baseline text-muted" aria-label="About <?=e($service['name'])?>" data-bs-toggle="tooltip" data-bs-title="<?=e($service['description'])?>"><i class="fa-solid fa-question-circle" aria-hidden="true"></i></button>
 <?php endif; ?>
 <?php if ($linkurl !== null): ?>
-                        &nbsp;<a href="<?=$linkurl?>"><i class="text-muted fa fa-external-link"></i></a>
+                        &nbsp;<a href="<?=$linkurl?>" aria-label="Open <?=e($service['name'])?>"><i class="text-muted fa fa-external-link" aria-hidden="true"></i></a>
 <?php endif; ?>
-                      </h6>
+                      </div>
                     </div>
                     <div class="col-4 text-end">
-                      <h6 class="text-muted"><?=number_format($service['uptime'], 2)?>% Uptime</h6>
+                      <p class="h6 text-muted mb-0"><?=number_format($service['uptime'], 2)?>% Uptime</p>
                     </div>
                   </div>
-                </div>
+                </li>
 <?php
+  }
+  if ($group['services'] !== []) {
+    echo '</ul>';
   }
 ?>
               </div>
@@ -194,7 +202,7 @@ if ($publicIncidents === []) {
 <div class="container mb-5">
   <div class="row">
     <div class="col pb-3">
-      <a href="/pes">View post-event summaries <i class="fa fa-external-link"></i></a>
+      <a href="/pes">View post-event summaries <i class="fa fa-external-link" aria-hidden="true"></i></a>
     </div>
   </div>
 </div>
@@ -204,8 +212,8 @@ if ($publicIncidents === []) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="welcomemodallabel">Message</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close"></button>
+        <h2 class="modal-title fs-5" id="welcomemodallabel">Message</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <p><?=e($welcomeMessage)?></p>

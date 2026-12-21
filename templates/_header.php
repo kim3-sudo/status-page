@@ -30,6 +30,47 @@ $static_base_url = $_SERVER['DOCUMENT_ROOT'];
 date_default_timezone_set($siteZone->getName());
 
 // Sanitized on display as well as on write, so rows saved before sanitizing existed are safe too.
+// Browser titles for pages other than the status page, keyed by the end of the script
+// path. The second value is true when the page has no heading of its own, so the
+// header supplies one for screen readers. A page can set $pageTitle instead.
+$pageTitles = [
+  '/login.php' => ['Sign in', false],
+  '/authenticate.php' => ['Sign in', true],
+  '/twofactorauth.php' => ['Two-factor authentication', true],
+  '/pes/index.php' => ['Post-Event Summaries', false],
+  '/admin/admin.php' => ['Admin portal', false],
+  '/admin/addincident.php' => ['Add incident', true],
+  '/admin/updateincident.php' => ['Update incident', true],
+  '/admin/addplannedmaintenance.php' => ['Planned maintenance', true],
+  '/admin/addservice.php' => ['Add service', true],
+  '/admin/updateservice.php' => ['Update service', true],
+  '/admin/deleteservice.php' => ['Delete service', true],
+  '/admin/addservicegroup.php' => ['Add service group', true],
+  '/admin/updateservicegroup.php' => ['Update service group', true],
+  '/admin/deleteservicegroup.php' => ['Delete service group', true],
+  '/admin/addpes.php' => ['Add post-event summary', true],
+  '/admin/adduser.php' => ['Add user', true],
+  '/admin/updateuser.php' => ['Update user', true],
+  '/admin/deleteuser.php' => ['Delete user', true],
+  '/admin/updateownpassword.php' => ['Change password', true],
+  '/admin/verifytotpenrollment.php' => ['Two-factor enrollment', true],
+  '/admin/updatetotp.php' => ['Two-factor enrollment', true],
+  '/admin/updatetotpadmin.php' => ['Reset two-factor authentication', true],
+  '/admin/newserviceapikey.php' => ['New service API key', true],
+  '/admin/deleteserviceapikey.php' => ['Delete service API key', true],
+  '/admin/updateapikeys.php' => ['Rotate API key', true],
+  '/admin/updatesettings.php' => ['Update setting', true],
+  '/admin/logout.php' => ['Log out', true],
+];
+$pageHeading = null;
+foreach ($pageTitles as $suffix => [$title, $needsHeading]) {
+  if (str_ends_with($_SERVER['SCRIPT_NAME'] ?? '', $suffix)) {
+    $pageTitle = $title;
+    $pageHeading = $needsHeading ? $title : null;
+    break;
+  }
+}
+
 function renderUpdateContent($description) {
   echo sanitizeUpdateBody((string)$description);
 }
@@ -52,7 +93,7 @@ if ($ga_id != ''):
 <?php else: ?>
 <!-- No Google tag detected in system configuration -->
 <?php endif; ?>
-  <title><?=e(getSetting($db, 'footer_org'))?> Service Status</title>
+  <title><?=isset($pageTitle) ? e($pageTitle) . ' - ' : ''?><?=e(getSetting($db, 'footer_org'))?> Service Status</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php
@@ -67,19 +108,22 @@ if ($meta_desc != ''):
   <link rel="stylesheet" href="/assets/fontawesome/css/solid.css">
   <link rel="stylesheet" href="/assets/css/styles.css">
 </head>
-<body class="d-flex flex-column h-100 bg-light"<?php if (!empty($ga_id)): ?> data-ga-id="<?=e($ga_id)?>"<?php endif; ?>>
-  <header class="bg-dark p-5 d-flex flex-wrap align-items-center justify-content-center justify-content-md-between">
+<body class="d-flex flex-column min-vh-100 bg-light"<?php if (!empty($ga_id)): ?> data-ga-id="<?=e($ga_id)?>"<?php endif; ?>>
+  <a class="visually-hidden-focusable p-2" href="<?=str_ends_with($_SERVER['SCRIPT_NAME'] ?? '', '/admin/admin.php') ? '#adminpanels' : '#main-content'?>">Skip to main content</a>
+  <header class="bg-dark p-5 d-flex gap-3 flex-wrap align-items-center justify-content-center justify-content-md-between">
     <?php $org_name = getSetting($db, 'footer_org'); ?>
     <a href="/">
-      <h1 class="visually-hidden"><?=e($org_name)?> IT Status Page</h1>
-      <img class="d-flex align-items-center mb-2 mb-lg-0" src="<?=e(getSetting($db, 'header_image_location'))?>" alt="<?=e($org_name)?>'s logo or logotype. This alt text was automatically generated." width="102">
+      <img class="d-flex align-items-center mb-2 mb-lg-0" src="<?=e(getSetting($db, 'header_image_location'))?>" alt="<?=e($org_name)?> home" width="102">
     </a>
     <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start">
-      <ul class="col nav text-end d-none d-md-block">
+      <ul class="col nav text-end">
         <li class="nav-item">
           <a href="<?=safeUrl(getSetting($db, 'get_help_destination')) ?? '#'?>" class="btn btn-secondary me-2">Get Help</a>
         </li>
       </ul>
     </div>
   </header>
-  <main class="flex-shrink-0">
+  <main class="flex-shrink-0" id="main-content" tabindex="-1">
+<?php if ($pageHeading !== null): ?>
+    <h1 class="visually-hidden"><?=e($pageHeading)?></h1>
+<?php endif; ?>

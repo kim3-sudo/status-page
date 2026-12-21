@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.2.1 ("Wakatomika")
 
-Database version 0.3.2. Software version 1.2.0 (Wilma) (`lib/version.php`).
+Database version 0.3.2 (unchanged). Software version 1.2.1 (Wakatomika) (`lib/version.php`).
 
 ### Added
 
@@ -38,6 +38,8 @@ Database version 0.3.2. Software version 1.2.0 (Wilma) (`lib/version.php`).
 
 ### Fixed
 
+- Accessibility (see `ACCESSIBILITY_AUDIT.md`): the text editors no longer trap the keyboard and have names; focus is visible on every control; status labels, Get Help and the footer links show on narrow screens; unnamed buttons, links and fields are labelled; page titles differ per page; and text contrast, headings and form grouping are corrected. Tab no longer indents inside the editors.
+- Post-event summaries can be submitted again. The two required fields were hidden.
 - API endpoints that could not run because of parse errors.
 - SQL injection through the `service_id` parameter of the service API.
 - Unchecked service IDs in the incident API's POST.

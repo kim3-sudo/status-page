@@ -5,14 +5,73 @@
     margin: 10px auto;
     width: 100%;
     padding: 7px 10px;
-    border: 1px solid $grey;
+    border: 1px solid #6c757d;
     border-radius: 25px;
     outline: 0;
   }
 }
 
 .required {
-  color: red;
+  color: #c00;
+}
+
+/* Contrast: text needs 4.5:1 and control boundaries 3:1 on the page background. */
+:root {
+  --bs-link-color: #0a58ca;
+  --bs-link-color-rgb: 10, 88, 202;
+  --bs-code-color: #ab296a;
+}
+
+input.form-control,
+select.form-control,
+textarea.form-control,
+input.form-check-input {
+  border-color: #6c757d;
+}
+
+.badge-get {
+  background-color: #7b2d8e;
+  color: #fff;
+}
+
+.badge-post {
+  background-color: #0f6e68;
+  color: #fff;
+}
+
+.status-banner {
+  background-color: #2b3035;
+}
+
+.status-banner .text-danger { color: #ff8589 !important; }
+.status-banner .text-warning { color: #ffda6a !important; }
+.status-banner .text-info { color: #6edff6 !important; }
+
+/* Narrow screens: show each update's status above its message. */
+@media (max-width: 579.98px) {
+  li.incident-update .update-list-item__status--desktop {
+    display: inline-block;
+  }
+}
+
+.admin-sidebar {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .admin-sidebar {
+    width: 280px;
+  }
+}
+
+#adminpanels {
+  min-width: 0;
+}
+
+/* Incident titles are h3 for structure; keep the size they had as plain text. */
+h3.incident-details__header {
+  font-size: 1rem;
+  margin: 0;
 }
 
 .notransition {
@@ -9061,12 +9120,27 @@ pre code {
     background-color: inherit!important
 }
 
-.focus-visible {
-    outline: var(--ok-color) auto 1px
+/* One solid focus outline for every control. !important is needed because
+   Bootstrap and the utility rules above remove the outline on several of them. */
+:focus-visible {
+    outline: 3px solid var(--focus-color, #0a58ca) !important;
+    outline-offset: 2px !important
 }
 
-:focus-visible {
-    outline: var(--ok-color) auto 1px
+/* A lighter outline on dark surfaces keeps 3:1 contrast there. */
+.bg-dark {
+    --focus-color: #ffc107
+}
+
+.accordion-button:focus-visible,
+.ql-editor:focus-visible {
+    outline-offset: -3px !important
+}
+
+/* The dialog container takes focus when it opens; it is not a control. */
+.modal:focus-visible,
+main:focus-visible {
+    outline: none !important
 }
 
 .dark .dark\:prose-invert {

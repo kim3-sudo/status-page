@@ -25,7 +25,7 @@
 ?>
 <?php require('_guard.php'); ?>
 <?php
-$servicesql = 'SELECT service_id FROM services';
+$servicesql = 'SELECT service_id, service_name FROM services';
 $serviceresult = $db->all($servicesql);
 if ($serviceresult !== []) {
   foreach ($serviceresult as $servicerow) {
@@ -34,13 +34,13 @@ if ($serviceresult !== []) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="servicemodal<?=e($servicerow['service_id'])?>deletehelp">Delete Confirmation</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close"></button>
+        <h2 class="modal-title fs-5" id="servicemodal<?=e($servicerow['service_id'])?>deletehelp">Delete Confirmation</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form action="deleteservice.php" method="post">
           <input type="hidden" name="deleteserviceid" value="<?=e($servicerow['service_id'])?>">
-          <label class="form-label">Delete service with ID <?=e($servicerow['service_id'])?>?</label>
+          <p>Delete the service <?=e($servicerow['service_name'])?>?</p>
           <button type="submit" class="btn btn-danger">Delete</button>
         </form>
       </div>
@@ -58,8 +58,8 @@ if ($serviceresult !== []) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="servicemodal<?=e($servicerow['service_id'])?>label"><?=e($subservicerow['service_name'])?> Details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close"></button>
+        <h2 class="modal-title fs-5" id="servicemodal<?=e($servicerow['service_id'])?>label"><?=e($subservicerow['service_name'])?> Details</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form action="updateservice.php" method="post">
@@ -110,7 +110,7 @@ if ($serviceresult !== []) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="servicemodal<?=e($subservicerow['service_id'])?>label">Service detail error</h5>
+        <h2 class="modal-title fs-5" id="servicemodal<?=e($subservicerow['service_id'])?>label">Service detail error</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -137,13 +137,13 @@ if ($servicegroupresult !== []) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-label" id="servicegroup<?=e($servicegrouprow['servicegroup_id'])?>deletelabel">Delete Confirmation</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close"></button>
+        <h2 class="modal-title fs-5" id="servicegroup<?=e($servicegrouprow['servicegroup_id'])?>deletelabel">Delete Confirmation</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form action="deleteservicegroup.php" method="post">
           <input type="hidden" name="deleteservicegroupid" value="<?=e($servicegrouprow['servicegroup_id'])?>">
-          <label class="form-label">Delete service group with ID <?=e($servicegrouprow['servicegroup_id'])?>?</label>
+          <p>Delete the service group <?=e($servicegrouprow['servicegroup_name'])?>?</p>
           <button type="submit" class="btn btn-danger">Delete</button>
         </form>
       </div>
@@ -161,8 +161,8 @@ if ($servicegroupresult !== []) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="servicegroup<?=e($servicegrouprow['servicegroup_id'])?>modallabel"><?=e($subsgrow['servicegroup_name'])?> Details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close"></button>
+        <h2 class="modal-title fs-5" id="servicegroup<?=e($servicegrouprow['servicegroup_id'])?>modallabel"><?=e($subsgrow['servicegroup_name'])?> Details</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form action="updateservicegroup.php" method="post">
@@ -187,7 +187,7 @@ if ($servicegroupresult !== []) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="servicegroup<?=e($servicegrouprow['servicegroup_id'])?>modallabel">Service group detail error</h5>
+        <h2 class="modal-title fs-5" id="servicegroup<?=e($servicegrouprow['servicegroup_id'])?>modallabel">Service group detail error</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -215,8 +215,8 @@ foreach ($userresult as $userrow) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="user<?=e($userrow['user_id'])?>modallabel"><?=e($userrow['user_first_name'])?>&nbsp;<?=e($userrow['user_last_name'])?>'s Details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close"></button>
+        <h2 class="modal-title fs-5" id="user<?=e($userrow['user_id'])?>modallabel"><?=e($userrow['user_first_name'])?>&nbsp;<?=e($userrow['user_last_name'])?>'s Details</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form action="updateuser.php" method="post">
@@ -238,7 +238,7 @@ if ($_SESSION['suflag'] == '1') {
 ?>
           <div class="mb-3">
             <label for="updateuser<?=e($userrow['user_id'])?>password" class="form-label">Update Password</label>
-            <input class="form-control" id="updateuser<?=e($userrow['user_id'])?>password" name="updateuserpassword" type="password" placeholder="Leave blank to leave unchanged">
+            <input class="form-control" id="updateuser<?=e($userrow['user_id'])?>password" name="updateuserpassword" type="password" autocomplete="new-password" placeholder="Leave blank to leave unchanged">
           </div>
 <?php
 }
@@ -277,13 +277,13 @@ if ($result !== []) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-label" id="serviceapi<?=e($row['apikeys_id'])?>deletelabel">Delete Confirmation</h5>
+        <h2 class="modal-title fs-5" id="serviceapi<?=e($row['apikeys_id'])?>deletelabel">Delete Confirmation</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form action="deleteserviceapikey.php" method="post">
           <input type="hidden" name="keyid" value="<?=e($row['apikeys_id'])?>">
-          <label class="form-label">Delete service API key with ID <?=e($row['apikeys_id'])?>?</label>
+          <p>Delete the API key <?=e($row['apikeys_nickname'] ?? 'with no nickname')?>?</p>
           <button type="submit" class="btn btn-danger">Delete</button>
         </form>
       </div>
@@ -301,13 +301,13 @@ if ($result !== []) {
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-label" id="user<?=e($userrow['user_id'])?>deletelabel">Delete Confirmation</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="close"></button>
+        <h2 class="modal-title fs-5" id="user<?=e($userrow['user_id'])?>deletelabel">Delete Confirmation</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form action="deleteuser.php" method="post">
           <input type="hidden" name="deleteuserid" value="<?=e($userrow['user_id'])?>">
-          <label class="form-label">Delete user with ID <?=e($userrow['user_id'])?>?</label>
+          <p>Delete the user <?=e($userrow['user_first_name'])?> <?=e($userrow['user_last_name'])?>?</p>
           <button type="submit" class="btn btn-danger">Delete</button>
         </form>
       </div>
@@ -324,10 +324,10 @@ if ($result !== []) {
   <div class="modal-dialog modal-lg modal-fullscreen-lg-down modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="messagestylelabel">Message Style Guide and Examples</h5>
+        <h2 class="modal-title fs-5" id="messagestylelabel">Message Style Guide and Examples</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" tabindex="0" role="region" aria-labelledby="messagestylelabel">
         <p class="mb-3">This style guide is provided to keep the messaging for incidents consistent, regardless of who is writing the message. Examples are also provided as part of this style guide.</p>
 <?php
 include('_incidentstyleguide.php');
@@ -343,10 +343,10 @@ include('_incidentstyleguide.php');
   <div class="modal-dialog modal-lg modal-fullscreen-lg-down modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="pesmodallabel">Post-Event Summary Style Guide</h5>
+        <h2 class="modal-title fs-5" id="pesmodallabel">Post-Event Summary Style Guide</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" tabindex="0" role="region" aria-labelledby="pesmodallabel">
         <p class="mb-3">This style guide is provided to keep the style of post-event summaries consistent, regardless of who is writing or publishing them.</p>
 <?php
 include('_pesstyleguide.php');
@@ -362,7 +362,7 @@ include('_pesstyleguide.php');
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="twofactorwarninglabel">Two-Factor Warning</h5>
+        <h2 class="modal-title fs-5" id="twofactorwarninglabel">Two-Factor Warning</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -378,21 +378,21 @@ include('_pesstyleguide.php');
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h4 class="modal-title" id="apiguidelabel">API Programming Guide</h4>
+        <h2 class="modal-title fs-5" id="apiguidelabel">API Programming Guide</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <p class="mb-3">This RESTful API programming guide will go over the endpoints and their uses. All API endpoints return JSON data.</p>
         <hr class="my-3">
-        <h5>Authentication</h5>
+        <h3 class="h5">Authentication</h3>
         <p>To start using any API endpoints, you'll need to generate an API key for your account or a service account. API keys are widely scoped and cannot be fine-grained (yet).</p>
         <p>To authenticate, send your API key in an <code>Authorization: Bearer &lt;key&gt;</code> header. Include the entire API key and nothing more. The older <code>authkey</code> URL parameter still works for now, but it is deprecated because URLs are written to web server logs.</p>
         <p>API keys are 128 characters long and consist of uppercase letters, lowercase letters, and numbers. The API key is case-sensitive, and should not contain any ambiguous letters or numbers.</p>
         <hr class="my-3">
-        <h5>Service Endpoint&nbsp;<span class="badge" style="background-color: violet; color: white;">GET</span></h5>
+        <h3 class="h5">Service Endpoint&nbsp;<span class="badge badge-get">GET</span></h3>
         <code>/api/service</code>
-        <h6 class="mt-3">Service Status Overview</h6>
-        <p>Place a <span class="badge" style="background-color: violet;color: white;">GET</span> request to the endpoint with only the authentication parameter. The returned JSON object looks like:</p>
+        <h4 class="h6 mt-3">Service Status Overview</h4>
+        <p>Place a <span class="badge badge-get">GET</span> request to the endpoint with only the authentication parameter. The returned JSON object looks like:</p>
         <code>
 {
   "service_status_short": A three-character code for overall service status,
@@ -400,8 +400,8 @@ include('_pesstyleguide.php');
   "service_status_description": An English sentence for overall service status
 }
         </code>
-        <h6 class="mt-3">Specific Service Status</h6>
-        <p>Place a <span class="badge" style="background-color: violet;color: white;">GET</span> request to the endpoint with authentication (your Bearer header) and a specific service ID (<code>service_id</code>) as parameters. The returned JSON object looks like:</p>
+        <h4 class="h6 mt-3">Specific Service Status</h4>
+        <p>Place a <span class="badge badge-get">GET</span> request to the endpoint with authentication (your Bearer header) and a specific service ID (<code>service_id</code>) as parameters. The returned JSON object looks like:</p>
         <code>
 {
   "service_id": The ID of the service, which can be safely typecast to int,
@@ -413,14 +413,14 @@ include('_pesstyleguide.php');
 }
         </code>
         <hr class="my-3">
-        <h5>Incident Endpoint&nbsp;<span class="badge" style="background-color: violet;color: white;">GET</span>&nbsp;<span class="badge" style="background-color: lightseagreen; color: white;">POST</span></h5>
+        <h3 class="h5">Incident Endpoint&nbsp;<span class="badge badge-get">GET</span>&nbsp;<span class="badge badge-post">POST</span></h3>
         <code>/api/incident</code>
-        <h6 class="mt-3">Get Incidents</h6>
-        <p>Place a <span class="badge" style="background-color: violet;color: white;">GET</span> request to the endpoint with only the authentication parameter. The returned JSON object contains incident information.
-        <h6 class="mt-3">Get Incident Updates</h6>
-        <p>Place a <span class="badge" style="background-color: violet;color: white;">GET</span> request to the endpoint with authentication (your Bearer header) and an incident ID (<code>incident_id</code>). The returned JSON object contains all incident updates for the incident ID provided.</p>
-        <h6 class="mt-3">Post New Incident</h6>
-        <p>Place a <span class="badge" style="background-color: lightseagreen;color: white;">POST</span> request to the endpoint with authentication (your Bearer header), the <code>type</code> set to <code>incident</code>, an incident description (<code>incident_description</code>), incident update HTML text (<code>incident_update</code>), the three-character coded incident status (<code>IDE</code> for identified, <code>INV</code> for investigating, <code>MON</code> for monitoring, and <code>RES</code> for resolved in <code>incident_status</code>), a comma-separated list of affected service IDs (<code>affected_services</code>), and the three-character coded outage severity (<code>MAJ</code> for major outage, <code>MIN</code> for minor outage, <code>DEG</code> for degraded performance in <code>outage_severity</code>). The returned JSON object contains the inserted information, along with the incident ID.</p>
+        <h4 class="h6 mt-3">Get Incidents</h4>
+        <p>Place a <span class="badge badge-get">GET</span> request to the endpoint with only the authentication parameter. The returned JSON object contains incident information.
+        <h4 class="h6 mt-3">Get Incident Updates</h4>
+        <p>Place a <span class="badge badge-get">GET</span> request to the endpoint with authentication (your Bearer header) and an incident ID (<code>incident_id</code>). The returned JSON object contains all incident updates for the incident ID provided.</p>
+        <h4 class="h6 mt-3">Post New Incident</h4>
+        <p>Place a <span class="badge badge-post">POST</span> request to the endpoint with authentication (your Bearer header), the <code>type</code> set to <code>incident</code>, an incident description (<code>incident_description</code>), incident update HTML text (<code>incident_update</code>), the three-character coded incident status (<code>IDE</code> for identified, <code>INV</code> for investigating, <code>MON</code> for monitoring, and <code>RES</code> for resolved in <code>incident_status</code>), a comma-separated list of affected service IDs (<code>affected_services</code>), and the three-character coded outage severity (<code>MAJ</code> for major outage, <code>MIN</code> for minor outage, <code>DEG</code> for degraded performance in <code>outage_severity</code>). The returned JSON object contains the inserted information, along with the incident ID.</p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

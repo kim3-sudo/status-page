@@ -20,6 +20,8 @@
       const textarea = document.getElementById(selector);
       const container = document.createElement('div');
       textarea.insertAdjacentElement('afterend', container);
+      const label = document.querySelector(`label[for="${selector}"]`);
+      label.id = `${selector}-label`;
 
       const quill = new Quill(container, {
         theme: 'snow',
@@ -33,6 +35,27 @@
             ['clean'],
           ],
         },
+      });
+
+      // Quill inserts a tab character for Tab and Shift+Tab, which traps keyboard
+      // users in the editor (WCAG 2.1.2). Removing the bindings lets focus move on.
+      delete quill.keyboard.bindings.Tab;
+
+      // The visible label points at the hidden textarea, so name the editor itself.
+      quill.root.setAttribute('role', 'textbox');
+      quill.root.setAttribute('aria-multiline', 'true');
+      quill.root.setAttribute('aria-labelledby', label.id);
+      quill.root.setAttribute('aria-required', 'true');
+      if (textarea.getAttribute('aria-describedby')) {
+        quill.root.setAttribute('aria-describedby', textarea.getAttribute('aria-describedby'));
+      }
+      label.addEventListener('click', () => quill.focus());
+
+      // The alignment picker is icons only.
+      const toolbar = quill.getModule('toolbar').container;
+      toolbar.querySelector('.ql-align .ql-picker-label').setAttribute('aria-label', 'Text alignment');
+      toolbar.querySelectorAll('.ql-align .ql-picker-item').forEach((item) => {
+        item.setAttribute('aria-label', `Align ${item.dataset.value || 'left'}`);
       });
 
       // Mirrors TinyMCE's paste_as_text: true — strip formatting from pasted content.
@@ -52,6 +75,31 @@
         document.getElementById(warning).classList.toggle('d-none', !hasPlaceholder);
       });
     });
+
+  // Admin navigation: mark the current panel, name it in the browser title and
+  // move focus to its heading.
+  const panels = document.getElementById('adminpanels');
+  if (panels) {
+    const baseTitle = document.title;
+    panels.addEventListener('shown.bs.collapse', (event) => {
+      if (event.target.parentElement !== panels) {
+        return; // A service group inside a panel.
+      }
+      document.querySelectorAll('.admin-sidebar [data-bs-toggle="collapse"][aria-controls]').forEach((link) => {
+        if (link.getAttribute('aria-controls') === event.target.id) {
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+      const heading = event.target.querySelector('h1');
+      if (heading) {
+        document.title = `${heading.textContent.trim()} - ${baseTitle}`;
+        heading.setAttribute('tabindex', '-1');
+        heading.focus();
+      }
+    });
+  }
 
   // Two-factor reminder. The modal is marked on the page when the account is not enrolled.
   const twoFactorNotice = document.getElementById('twofactorwarning');

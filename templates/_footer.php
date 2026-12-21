@@ -23,7 +23,7 @@
 */
 ?>
     </main>
-    <footer class="footer mt-auto bg-dark text-light py-1 fixed-bottom">
+    <footer class="footer mt-auto bg-dark text-light py-1">
       <div class="px-3">
         <div class="row">
           <div class="col-sm-6">
@@ -35,8 +35,8 @@ $privacy     = getSetting($db, 'privacy_policy_link');
 ?>
             <p class="mb-0"><small class="text-light">&copy; <?=date("Y")?> <a class="link-light" style="text-decoration: none;" href="<?=safeUrl($org_link) ?? '#'?>"><?=e($footer_org)?></a></small></p>
           </div>
-          <div class="col-sm-6 d-none d-sm-block">
-            <p class="mb-0" style="text-align: right;">
+          <div class="col-sm-6">
+            <p class="mb-0 text-sm-end">
               <small class="text-muted">
                 <a class="link-light" style="text-decoration: underline;" href="/admin">Admin Login</a>
                 <a class="ml-3 link-light" style="text-decoration: underline;" href="<?=safeUrl($privacy) ?? '#'?>">Privacy Policy</a>
