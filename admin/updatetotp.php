@@ -24,51 +24,31 @@
 ?>
 <?php
 require('_guard.php');
-include('../templates/_header.php');
 require_once('../vendor/autoload.php');
 use OTPHP\TOTP;
 writeToLog($db, 'TOTP settings were changed', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
-if ($_POST['verifytotp'] && TOTP::createFromSecret($_POST['otpsecret'])->verify($_POST['verifytotp'])) {
-  writeToLog($db, 'TOTP enrollment event, TOTP verified', $_SESSION['id']);
-  writeToLog($db, 'Setting the TOTP flag true in the user ledger', $_SESSION['id']);
-  if ($db->tryExecute('UPDATE users SET user_totpenabled = ? WHERE user_id = ?', [1, (int)$_SESSION['id']])) {
-    writeToLog($db, 'TOTP flag was set', $_SESSION['id']);
-    echo '<p>TOTP was enabled.</p>';
-  } else {
-    writeToLog($db, 'Failed to set TOTP flag', $_SESSION['id'], 'WARN');
-    echo '<p>Failed to enable TOTP!</p>';
-  }
-  writeToLog($db, 'Writing the TOTP client secret to the user ledger', $_SESSION['id']);
-  $otpsecret = $_POST['otpsecret'];
-  try {
-    $stored = secretStoreValue($otpsecret, secretContextTotp((int)$_SESSION['id']));
-  } catch (SecretException $e) {
-    error_log('status-page: TOTP secret not saved: ' . $e->getMessage());
-    $stored = null;
-  }
-  if ($stored !== null && $db->tryExecute('UPDATE users SET user_totpsecret = ? WHERE user_id = ?', [$stored, (int)$_SESSION['id']])) {
-    writeToLog($db, 'TOTP client secret was written', $_SESSION['id']);
-    echo '<p>TOTP verification was successful, you are now enrolled in two-factor authentication.</p>';
-  } else {
-    writeToLog($db, 'Failed to write the TOTP client secret', $_SESSION['id'], 'WARN');
-    echo '<p>Failed to save your TOTP client secret!</p>';
-  }
-} else {
-  echo '<p>TOTP was not enabled, code could not be verified.</p>';
+if (!($_POST['verifytotp'] && TOTP::createFromSecret($_POST['otpsecret'])->verify($_POST['verifytotp']))) {
+  adminFlash($_SESSION, 'danger', 'Two-factor authentication was not enabled, because the code could not be verified. Try again with a new code.', 'updatepassword');
+  adminFinish('updatepassword');
 }
-?>
-        <a href="./" class="btn btn-primary">Admin Portal</a>
-        <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+writeToLog($db, 'TOTP enrollment event, TOTP verified', $_SESSION['id']);
+writeToLog($db, 'Setting the TOTP flag true in the user ledger', $_SESSION['id']);
+$flagSet = $db->tryExecute('UPDATE users SET user_totpenabled = ? WHERE user_id = ?', [1, (int)$_SESSION['id']]);
+writeToLog($db, $flagSet ? 'TOTP flag was set' : 'Failed to set TOTP flag', $_SESSION['id'], $flagSet ? 'INFO' : 'WARN');
+writeToLog($db, 'Writing the TOTP client secret to the user ledger', $_SESSION['id']);
+$otpsecret = $_POST['otpsecret'];
+try {
+  $stored = secretStoreValue($otpsecret, secretContextTotp((int)$_SESSION['id']));
+} catch (SecretException $e) {
+  error_log('status-page: TOTP secret not saved: ' . $e->getMessage());
+  $stored = null;
+}
+$secretSaved = $stored !== null && $db->tryExecute('UPDATE users SET user_totpsecret = ? WHERE user_id = ?', [$stored, (int)$_SESSION['id']]);
+if ($flagSet && $secretSaved) {
+  writeToLog($db, 'TOTP client secret was written', $_SESSION['id']);
+  adminFlash($_SESSION, 'success', 'Verification was successful. You are now enrolled in two-factor authentication.');
+} else {
+  writeToLog($db, 'Failed to finish two-factor enrollment', $_SESSION['id'], 'WARN');
+  adminFlash($_SESSION, 'danger', 'Two-factor authentication could not be turned on. Your client secret could not be saved, so try enrolling again.');
+}
+adminFinish('updatepassword');

@@ -9,22 +9,14 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'users:grant');
-include('../templates/_header.php');
 writeToLog($db, 'Updating a user\'s permissions', $adminActor->userId);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $targetid = (int)($_POST['updateuserid'] ?? 0);
 $target = loadPrincipal($db, $targetid);
 $requested = is_array($_POST['permissions'] ?? null) ? $_POST['permissions'] : [];
-
 if ($target === null) {
-  echo '<p>Error: that user does not exist.</p>';
+  adminFlash($_SESSION, 'danger', 'That user does not exist.');
 } elseif ($target->superuser) {
-  echo '<p>Error: a superuser holds every permission, so their grants cannot be changed.</p>';
+  adminFlash($_SESSION, 'danger', 'A superuser holds every permission, so their grants cannot be changed.');
 } else {
   // Only permissions a superuser may grant are stored. Anything else in the request is ignored.
   $wanted = array_values(array_filter(
@@ -39,22 +31,13 @@ if ($target === null) {
       }
       writeToLog($db, "Permissions for user $targetid set to: " . ($wanted === [] ? 'none' : implode(',', $wanted)), $adminActor->userId);
     });
-    echo '<p>Updated the permissions for this user.</p>';
+    adminFlash($_SESSION, 'success', 'Updated the permissions for this user.');
   } catch (AuditException $e) {
     throw $e;
   } catch (Throwable $e) {
     error_log('status-page: permission update failed: ' . $e->getMessage());
     writeToLog($db, 'Failed to update permissions for user ' . $targetid, $adminActor->userId, 'WARN');
-    echo '<p>Error: the permissions could not be saved.</p>';
+    adminFlash($_SESSION, 'danger', 'The permissions could not be saved.');
   }
 }
-?>
-        <a href="./" class="btn btn-primary">Admin Portal</a>
-        <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+adminFinish('adminuser');

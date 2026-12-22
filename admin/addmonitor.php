@@ -9,26 +9,11 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'monitors:manage');
-include('../templates/_header.php');
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 try {
   $monitorid = createMonitor($db, $_POST, (int)$_SESSION['id'], time());
-  echo '<p>Added monitor ' . $monitorid . '. It will be checked on the next cron run.</p>';
+  adminFlash($_SESSION, 'success', 'Added monitor ' . $monitorid . '. It will be checked on the next cron run.');
 } catch (MonitorValidationException $e) {
-  echo '<p class="text-danger">' . e($e->getMessage()) . '</p>';
+  adminKeepInput($_SESSION, 'addmonitor.php', $_POST);
+  adminFlash($_SESSION, 'danger', $e->getMessage());
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+adminFinish('monitors');

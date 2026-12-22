@@ -25,14 +25,7 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'pes:write');
-include('../templates/_header.php');
 writeToLog($db, 'Creating new PES', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $pestitle = $_POST['pestitle'];
 $pessummary = $_POST['pessummary'];
 $pesimpact = $_POST['pesimpact'];
@@ -45,21 +38,11 @@ if ($pesdate == "") {
 }
 if ($ok) {
   writeToLog($db, 'Added PES successfully', $_SESSION['id']);
-  echo '<p>Added post-event summary</p>';
-} else {
-  writeToLog($db, 'Failed to add PES', $_SESSION['id']);
-  writeToLog($db, $db->lastError(), $_SESSION['id']);
-?>
-<p>Error: <?=e($db->lastError())?></p>
-<?php
+  adminFlash($_SESSION, 'success', 'Added post-event summary.');
+  adminFinish('pes');
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+writeToLog($db, 'Failed to add PES', $_SESSION['id']);
+writeToLog($db, $db->lastError(), $_SESSION['id']);
+adminKeepInput($_SESSION, 'addpes.php', $_POST);
+adminFlash($_SESSION, 'danger', 'Could not add the post-event summary: ' . $db->lastError());
+adminFinish('pes');

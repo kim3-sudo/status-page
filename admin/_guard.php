@@ -52,3 +52,9 @@ if ($adminActor === null) {
   header('Location: ../login.php');
   exit;
 }
+
+// Handlers that redirect back to the portal do not include the header template, which
+// also sets the site timezone, so set it here.
+if (isset($siteZone) && $siteZone instanceof DateTimeZone) {
+  date_default_timezone_set($siteZone->getName());
+}

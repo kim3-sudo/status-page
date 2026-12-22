@@ -24,45 +24,40 @@
 ?>
 <?php
 require('_guard.php');
-include('../templates/_header.php');
 writeToLog($db, 'API keys are being rotated', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
-if ($_POST['confirmation'] == 'ROTATE MY KEYS') {
-  $characters = '23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ';
-  $charactersLength = strlen($characters);
-  $randomString = '';
-  for ($i = 0; $i < 128; $i++) {
-    $randomString .= $characters[random_int(0, $charactersLength - 1)];
-  }
-  if ($db->tryExecute('DELETE FROM apikeys WHERE apikeys_is_personal = ? AND apikeys_user_id = ?', [1, (int)$_SESSION['id']])) {
-    writeToLog($db, 'Old API keys were removed', $_SESSION['id']);
-  } else {
-    writeToLog($db, 'Failed to remove old API keys', $_SESSION['id'], 'FERR');
-    die('Failed to remove old API keys!');
-  }
-  if ($db->tryExecute('INSERT INTO apikeys (apikeys_user_id, apikeys_key_hash, apikeys_is_personal) VALUES (?, ?, ?)', [(int)$_SESSION['id'], apiKeyHash($randomString), 1])) {
-    writeToLog($db, 'API keys were rotated, new key fingerprint', $_SESSION['id']);
-    writeToLog($db, apiKeyFingerprint($randomString), $_SESSION['id']);
-    echo '<p>Your API keys were rotated. Your new API key is <code>' . htmlspecialchars($randomString) . '</code>. Save this key now, as you will not be able to see it again later.</p>';
-  } else {
-    writeToLog($db, 'Failed to generate and save new API key', $_SESSION['id'], 'WARN');
-    echo '<p>Failed to generate and save new API key!</p>';
-  }
-} else {
+if (($_POST['confirmation'] ?? '') !== 'ROTATE MY KEYS') {
   writeToLog($db, 'Failed to confirm API key rotation phrase', $_SESSION['id']);
-  echo '<p>Failed to confirm API key rotation phrase! Your old key (if set) is still active.</p>';
+  adminFlash($_SESSION, 'danger', 'The confirmation phrase did not match, so nothing was rotated. Your old key, if you have one, is still active.', 'apikeys');
+  adminFinish('apikeys');
 }
+$characters = '23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ';
+$charactersLength = strlen($characters);
+$randomString = '';
+for ($i = 0; $i < 128; $i++) {
+  $randomString .= $characters[random_int(0, $charactersLength - 1)];
+}
+if (!$db->tryExecute('DELETE FROM apikeys WHERE apikeys_is_personal = ? AND apikeys_user_id = ?', [1, (int)$_SESSION['id']])) {
+  writeToLog($db, 'Failed to remove old API keys', $_SESSION['id'], 'FERR');
+  adminFlash($_SESSION, 'danger', 'The old API keys could not be removed, so nothing was rotated.');
+  adminFinish('apikeys');
+}
+writeToLog($db, 'Old API keys were removed', $_SESSION['id']);
+if (!$db->tryExecute('INSERT INTO apikeys (apikeys_user_id, apikeys_key_hash, apikeys_is_personal) VALUES (?, ?, ?)', [(int)$_SESSION['id'], apiKeyHash($randomString), 1])) {
+  writeToLog($db, 'Failed to generate and save new API key', $_SESSION['id'], 'WARN');
+  adminFlash($_SESSION, 'danger', 'The old key was removed, but the new key could not be saved. Rotate again to create a new key.');
+  adminFinish('apikeys');
+}
+writeToLog($db, 'API keys were rotated, new key fingerprint', $_SESSION['id']);
+writeToLog($db, apiKeyFingerprint($randomString), $_SESSION['id']);
+
+// The new key is shown once, on this page only. It is not stored in the session.
+include('../templates/_header.php');
 ?>
-        <a href="./" class="btn btn-primary">Admin Portal</a>
-        <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
+<div class="container my-3">
+  <h1 class="my-3">Save your new API key</h1>
+  <p>Your API keys were rotated. Your new API key is <code><?=htmlspecialchars($randomString)?></code>.</p>
+  <p>Save this key now, as you will not be able to see it again later.</p>
+  <a href="./admin.php#apikeys" class="btn btn-primary">Back to your API keys</a>
 </div>
 <?php
 include('../templates/_footer.php');

@@ -25,18 +25,19 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'users:manage');
-include('../templates/_header.php');
 writeToLog($db, 'Adding a new user by admin', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 writeToLog($db, 'Generating new password', $_SESSION['id']);
+$words = [];
 $fp = @fopen('words.txt', 'r');
 if ($fp) {
   $words = explode("\n", fread($fp, filesize('words.txt')));
+  fclose($fp);
+}
+if (count($words) < 4) {
+  writeToLog($db, 'Could not generate a password: the word list is missing', $_SESSION['id'], 'WARN');
+  adminKeepInput($_SESSION, 'adduser.php', $_POST);
+  adminFlash($_SESSION, 'danger', 'The user was not created, because the word list for temporary passwords is missing.', 'adminuser');
+  adminFinish('adminuser');
 }
 $autogenpassword = '';
 $counter = 0;
@@ -55,20 +56,22 @@ $adduserlast = $_POST['adduserlast'];
 $adduseremail = $_POST['adduseremail'];
 $hashedpassword = password_hash($autogenpassword, PASSWORD_DEFAULT);
 writeToLog($db, 'Inserting the new user with email ' . $adduseremail . ' to user ledger', $_SESSION['id']);
-if ($db->tryExecute('INSERT INTO users (user_first_name, user_last_name, user_email, user_password) VALUES (?, ?, ?, ?)', [$adduserfirst, $adduserlast, $adduseremail, $hashedpassword])) {
-  writeToLog($db, 'Created new user ' . $adduseremail, $_SESSION['id']);
-  echo '<p>Created new user: ' . htmlspecialchars($adduserfirst) . '&nbsp;' . htmlspecialchars($adduserlast) . '</p>';
-  echo '<p>' . htmlspecialchars($adduserfirst) . "'s temporary password is <code>" . htmlspecialchars($autogenpassword) . "</code>. Make sure you record this temporary password now, as you cannot get it later.</p>";
-} else {
+if (!$db->tryExecute('INSERT INTO users (user_first_name, user_last_name, user_email, user_password) VALUES (?, ?, ?, ?)', [$adduserfirst, $adduserlast, $adduseremail, $hashedpassword])) {
   writeToLog($db, 'Failed to create new user', $_SESSION['id']);
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
+  adminKeepInput($_SESSION, 'adduser.php', $_POST);
+  adminFlash($_SESSION, 'danger', 'The user could not be created: ' . $db->lastError());
+  adminFinish('adminuser');
 }
+writeToLog($db, 'Created new user ' . $adduseremail, $_SESSION['id']);
+
+// The temporary password is shown once, on this page only. It is not stored in the session.
+include('../templates/_header.php');
 ?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
+<div class="container my-3">
+  <h1 class="my-3">New user created</h1>
+  <p>Created new user: <?=htmlspecialchars($adduserfirst)?>&nbsp;<?=htmlspecialchars($adduserlast)?>.</p>
+  <p><?=htmlspecialchars($adduserfirst)?>'s temporary password is <code><?=htmlspecialchars($autogenpassword)?></code>. Make sure you record this temporary password now, as you cannot get it later.</p>
+  <a href="./admin.php#adminuser" class="btn btn-primary">Back to admin users</a>
 </div>
 <?php
 include('../templates/_footer.php');

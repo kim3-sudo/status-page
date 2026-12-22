@@ -25,13 +25,6 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'users:manage');
-include('../templates/_header.php');
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $updateuserid = $_POST['updateuserid'];
 $updateuserfirstname = $_POST['updateuserfirstname'];
 $updateuserlastname = $_POST['updateuserlastname'];
@@ -40,64 +33,43 @@ $updateuseremail = $_POST['updateuseremail'];
 $refusal = adminUserActionError($db, $adminActor, (int)$updateuserid, false);
 if ($refusal !== null) {
   writeToLog($db, 'Refused user update for ID ' . $updateuserid . ': ' . $refusal, $adminActor->userId, 'WARN');
-  echo '<p>Error: ' . e($refusal) . '</p>';
-  echo '<a href="./" class="btn btn-primary">Admin Portal</a> <button class="btn btn-secondary" data-history-back>Go Back</button>';
-  echo '</div></div></div></div>';
-  include('../templates/_footer.php');
-  exit;
+  adminFlash($_SESSION, 'danger', $refusal);
+  adminFinish('adminuser');
 }
 
-writeToLog($db, 'Updating user first name for ID ' . $updateuserid, $_SESSION['id']);
-if ($db->tryExecute('UPDATE users SET user_first_name = ? WHERE user_id = ?', [$updateuserfirstname, (int)$updateuserid])) {
-  echo '<p>Updated first name</p>';
-  writeToLog($db, 'Updated ' . $updateuserid . ' first name to ' . $updateuserfirstname, $_SESSION['id']);
-} else {
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
-  writeToLog($db, 'Failed to update ' . $updateuserid . ' first name to ' . $updateuserfirstname, $_SESSION['id']);
-}
-?>
-<?php
-writeToLog($db, 'Updating user last name for ID ' . $updateuserid, $_SESSION['id']);
-if ($db->tryExecute('UPDATE users SET user_last_name = ? WHERE user_id = ?', [$updateuserlastname, (int)$updateuserid])) {
-  echo '<p>Updated last name</p>';
-  writeToLog($db, 'Updated ' . $updateuserid . ' last name to ' . $updateuserlastname, $_SESSION['id']);
-} else {
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
-  writeToLog($db, 'Failed to update ' . $updateuserid . ' last name to ' . $updateuserlastname, $_SESSION['id']);
-}
-?>
-<?php
-writeToLog($db, 'Updating user email name for ID ' . $updateuserid, $_SESSION['id']);
-if ($db->tryExecute('UPDATE users SET user_email = ? WHERE user_id = ?', [$updateuseremail, (int)$updateuserid])) {
-  echo '<p>Updated email address</p>';
-  writeToLog($db, 'Updated ' . $updateuserid . ' email to ' . $updateuseremail, $_SESSION['id']);
-} else {
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
-  writeToLog($db, 'Failed to update ' . $updateuserid . ' email to ' . $updateuseremail, $_SESSION['id']);
-}
-?>
-<?php
-if (adminCan($adminActor, 'users:credentials')) {
-  writeToLog($db, 'Credentials permission is held, so a password may be set', $_SESSION['id']);
-  if (($_POST['updateuserpassword'] ?? '') !== '') {
-    writeToLog($db, 'Password update by admin is not blank, so setting new one', $_SESSION['id']);
-    $newhash = password_hash($_POST['updateuserpassword'], PASSWORD_DEFAULT);
-    if ($db->tryExecute('UPDATE users SET user_password = ? WHERE user_id = ?', [$newhash, (int)$updateuserid])) {
-      writeToLog($db, 'Password for user ' . $updateuserid . ' was updated', $_SESSION['id']);
-      echo '<p>Updated password as administrator</p>';
-    } else {
-      echo '<p>Error: ' . e($db->lastError()) . '</p>';
-      writeToLog($db, 'Failed to update ' . $updateuserid . ' password', $_SESSION['id']);
-    }
+// Each detail is saved separately, as before. Any that fail are named in the message.
+$details = [
+  ['first name', 'UPDATE users SET user_first_name = ? WHERE user_id = ?', [$updateuserfirstname, (int)$updateuserid]],
+  ['last name', 'UPDATE users SET user_last_name = ? WHERE user_id = ?', [$updateuserlastname, (int)$updateuserid]],
+  ['email address', 'UPDATE users SET user_email = ? WHERE user_id = ?', [$updateuseremail, (int)$updateuserid]],
+];
+$failures = [];
+foreach ($details as [$what, $sql, $params]) {
+  writeToLog($db, 'Updating user ' . $what . ' for ID ' . $updateuserid, $_SESSION['id']);
+  if ($db->tryExecute($sql, $params)) {
+    writeToLog($db, 'Updated ' . $what . ' for user ' . $updateuserid, $_SESSION['id']);
+  } else {
+    writeToLog($db, 'Failed to update ' . $what . ' for user ' . $updateuserid, $_SESSION['id'], 'WARN');
+    $failures[] = $what . ' (' . $db->lastError() . ')';
   }
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+
+if (adminCan($adminActor, 'users:credentials') && ($_POST['updateuserpassword'] ?? '') !== '') {
+  // The new password is never written to the log or shown back.
+  writeToLog($db, 'Setting a new password for user ' . $updateuserid . ' as administrator', $_SESSION['id']);
+  $newhash = password_hash($_POST['updateuserpassword'], PASSWORD_DEFAULT);
+  if ($db->tryExecute('UPDATE users SET user_password = ? WHERE user_id = ?', [$newhash, (int)$updateuserid])) {
+    writeToLog($db, 'Password for user ' . $updateuserid . ' was updated', $_SESSION['id']);
+  } else {
+    writeToLog($db, 'Failed to update password for user ' . $updateuserid, $_SESSION['id'], 'WARN');
+    $failures[] = 'password (' . $db->lastError() . ')';
+  }
+}
+
+if ($failures === []) {
+  adminFlash($_SESSION, 'success', 'Saved the changes to the user.');
+} else {
+  adminKeepInput($_SESSION, 'updateuser.php', $_POST);
+  adminFlash($_SESSION, 'danger', 'Some changes were not saved: ' . implode('; ', $failures) . '.');
+}
+adminFinish('adminuser');

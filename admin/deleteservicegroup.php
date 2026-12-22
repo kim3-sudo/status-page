@@ -25,30 +25,14 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'services:write');
-include('../templates/_header.php');
 writeToLog($db, 'Deleting service group', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $deleteservicegroupid = $_POST['deleteservicegroupid'];
 writeToLog($db, 'Deleting service group ' . $deleteservicegroupid, $_SESSION['id']);
 if ($db->tryExecute('DELETE FROM servicegroups WHERE servicegroup_id = ?', [(int)$deleteservicegroupid])) {
   writeToLog($db, 'Deleted the service group', $_SESSION['id']);
-  echo '<p>Deleted service group</p>';
+  adminFlash($_SESSION, 'success', 'Deleted the service group.');
 } else {
   writeToLog($db, 'Failed to delete the service group', $_SESSION['id']);
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
+  adminFlash($_SESSION, 'danger', 'Could not delete the service group: ' . $db->lastError());
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+adminFinish('managegroups');

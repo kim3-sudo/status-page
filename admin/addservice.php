@@ -25,14 +25,7 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'services:write');
-include('../templates/_header.php');
 writeToLog($db, 'Creating new service', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $newservicename = $_POST['newservicename'];
 $newserviceingroup = $_POST['newserviceingroup'];
 $newservicedescription = $_POST['newservicedescription'];
@@ -40,18 +33,10 @@ $newservicelink = $_POST['newservicelink'];
 writeToLog($db, 'Adding new service ' . $newservicename . ' to group ' . $newserviceingroup, $_SESSION['id']);
 if ($db->tryExecute("INSERT INTO services (service_name, servicegroup_id, service_description, service_link) VALUES (?, ?, ?, ?)", [$newservicename, (int)$newserviceingroup, $newservicedescription, $newservicelink])) {
   writeToLog($db, 'Created new service', $_SESSION['id']);
-  echo '<p>Created new service</p>';
-} else {
-  writeToLog($db, 'Failed to create new service', $_SESSION['id']);
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
+  adminFlash($_SESSION, 'success', 'Created the service ' . $newservicename . '.');
+  adminFinish('manageservices');
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+writeToLog($db, 'Failed to create new service', $_SESSION['id']);
+adminKeepInput($_SESSION, 'addservice.php', $_POST);
+adminFlash($_SESSION, 'danger', 'Could not create the service: ' . $db->lastError());
+adminFinish('manageservices');

@@ -9,14 +9,7 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'incidents:write');
-include('../templates/_header.php');
 require_once __DIR__ . '/../lib/incidents.php';
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 try {
   $incidentid = scheduleMaintenance($db, [
     'title' => str_replace('<p>&nbsp;</p>', '', (string)($_POST['plannedmaintenancedescription'] ?? '')),
@@ -25,17 +18,10 @@ try {
     'end' => $_POST['plannedmaintenanceend'] ?? '',
     'services' => $_POST['plannedmaintenanceaffectedservices'] ?? [],
   ], $siteZone, (int)$_SESSION['id']);
-  echo '<p>Scheduled planned maintenance ' . $incidentid . ' and set the affected services.</p>';
+  adminFlash($_SESSION, 'success', 'Scheduled planned maintenance ' . $incidentid . ' and set the affected services.');
+  adminFinish('overview');
 } catch (IncidentValidationException $e) {
-  echo '<p class="text-danger">' . e($e->getMessage()) . '</p>';
+  adminKeepInput($_SESSION, 'addplannedmaintenance.php', $_POST);
+  adminFlash($_SESSION, 'danger', $e->getMessage());
+  adminFinish('plannedmaintenance');
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>

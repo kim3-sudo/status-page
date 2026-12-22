@@ -80,7 +80,7 @@ composer install
 ```bash
 php upgrade.php
 ```
-   If the same API key is stored twice, the 0.3.1 migration stops and changes nothing. Delete one of the two entries in the admin portal (Service API Keys or API Keys). The remaining entry keeps the key working. Then run `php upgrade.php` again.
+   If the same API key is stored twice, the 0.3.1 migration stops and changes nothing. Delete one of the two entries in the admin portal (Service API Keys or My API keys). The remaining entry keeps the key working. Then run `php upgrade.php` again.
 5. If the script reports that no superuser exists, it prints the SQL to grant one. Only a superuser can change the audit policy.
 6. Schedule the audit log cleanup (see [Audit log retention](#audit-log-retention)).
 
@@ -149,7 +149,7 @@ The script refuses web requests. A lock file stops a slow run from overlapping t
 
 ## Email
 
-Email carries three things: updates to public subscribers, confirmation links, and monitor alerts to the account that owns each monitor. Set it up under System Settings, then Email:
+Email carries three things: updates to public subscribers, confirmation links, and monitor alerts to the account that owns each monitor. Set it up under System Settings, then Email settings:
 
 1. Choose an outgoing mail method. `SMTP server` is the usual choice. `Local sendmail` uses the server's own mail program.
 2. Enter the SMTP host, port and encryption. Save, then use **Send a test email to my account** to check it.

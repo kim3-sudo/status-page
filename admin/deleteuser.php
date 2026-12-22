@@ -25,36 +25,17 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'users:manage');
-include('../templates/_header.php');
 writeToLog($db, 'Deleting user', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $deleteuserid = $_POST['deleteuserid'];
 $refusal = adminUserActionError($db, $adminActor, (int)$deleteuserid, true);
 if ($refusal !== null) {
   writeToLog($db, 'Refused to delete user ' . $deleteuserid . ': ' . $refusal, $adminActor->userId, 'WARN');
-  echo '<p>Error: ' . e($refusal) . '</p>';
+  adminFlash($_SESSION, 'danger', $refusal);
+} elseif ($db->tryExecute('DELETE FROM users WHERE user_id = ?', [(int)$deleteuserid])) {
+  writeToLog($db, 'Deleted the user', $_SESSION['id']);
+  adminFlash($_SESSION, 'success', 'Deleted the user.');
 } else {
-  writeToLog($db, 'Deleting user ' . $deleteuserid, $_SESSION['id']);
-  if ($db->tryExecute('DELETE FROM users WHERE user_id = ?', [(int)$deleteuserid])) {
-    writeToLog($db, 'Deleted the user', $_SESSION['id']);
-    echo '<p>Deleted user ' . htmlspecialchars($deleteuserid) . '</p>';
-  } else {
-    writeToLog($db, 'Failed to delete the user', $_SESSION['id']);
-    echo '<p>Error: ' . e($db->lastError()) . '</p>';
-  }
+  writeToLog($db, 'Failed to delete the user', $_SESSION['id']);
+  adminFlash($_SESSION, 'danger', 'Could not delete the user: ' . $db->lastError());
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+adminFinish('adminuser');

@@ -57,6 +57,7 @@ final class AdminPermissionCoverageTest extends TestCase
     // the guard. pagemodals.php gates each of its sections by permission itself.
     private const SELF_SERVICE = [
         'admin.php',
+        'pageoverview.php', // Gates its monitoring section by permission itself.
         'pageapikeys.php',
         'pageownpassword.php',
         'pagemodals.php',

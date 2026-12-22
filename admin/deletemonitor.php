@@ -9,25 +9,9 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'monitors:manage');
-include('../templates/_header.php');
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 if (deleteMonitor($db, (int)($_POST['monitor_id'] ?? 0), (int)$_SESSION['id'], $siteZone, time())) {
-  echo '<p>Deleted the monitor. Any open incident it created stays open, with a note that monitoring has stopped.</p>';
+  adminFlash($_SESSION, 'success', 'Deleted the monitor. Any open incident it created stays open, with a note that monitoring has stopped.');
 } else {
-  echo '<p class="text-danger">That monitor does not exist.</p>';
+  adminFlash($_SESSION, 'danger', 'That monitor does not exist, so nothing was deleted.');
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+adminFinish('monitors');

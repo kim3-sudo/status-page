@@ -9,26 +9,12 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'monitors:manage');
-include('../templates/_header.php');
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 try {
   updateMonitor($db, (int)($_POST['monitor_id'] ?? 0), $_POST, (int)$_SESSION['id'], time());
-  echo '<p>Saved the monitor. The new settings apply from the next check.</p>';
+  adminFlash($_SESSION, 'success', 'Saved the monitor. The new settings apply from the next check.');
 } catch (MonitorValidationException $e) {
-  echo '<p class="text-danger">' . e($e->getMessage()) . '</p>';
+  // The edit form stays open with what was typed, so the admin can correct it.
+  adminKeepInput($_SESSION, 'updatemonitor.php', $_POST);
+  adminFlash($_SESSION, 'danger', $e->getMessage());
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+adminFinish('monitors');

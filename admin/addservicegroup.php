@@ -25,30 +25,15 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'services:write');
-include('../templates/_header.php');
 writeToLog($db, 'Inserting a new service group', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $newservicegroupname = $_POST['newservicegroupname'];
 writeToLog($db, $newservicegroupname, $_SESSION['id']);
 if ($db->tryExecute('INSERT INTO servicegroups (servicegroup_name) VALUES (?)', [$newservicegroupname])) {
   writeToLog($db, 'Created the new service group', $_SESSION['id']);
-  echo '<p>Created new service group</p>';
-} else {
-  writeToLog($db, 'Failed to create the new service group', $_SESSION['id'], 'NERR');
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
+  adminFlash($_SESSION, 'success', 'Created the service group ' . $newservicegroupname . '.');
+  adminFinish('managegroups');
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+writeToLog($db, 'Failed to create the new service group', $_SESSION['id'], 'NERR');
+adminKeepInput($_SESSION, 'addservicegroup.php', $_POST);
+adminFlash($_SESSION, 'danger', 'Could not create the service group: ' . $db->lastError());
+adminFinish('managegroups');

@@ -25,34 +25,18 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'apikeys:manage');
-include('../templates/_header.php');
 writeToLog($db, 'Existing service API key is being deleted', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
-if (isset($_POST['keyid'])) {
-  $keyid = $_POST['keyid'];
-  if ($db->tryExecute('DELETE FROM apikeys WHERE apikeys_id = ?', [(int)$keyid])) {
-    writeToLog($db, 'Old service API key was deleted', $_SESSION['id']);
-    echo '<p>The old service API key was deleted.</p>';
-  } else {
-    writeToLog($db, 'Failed to delete existing API key', $_SESSION['id'], 'WARN');
-    echo '<p>Failed to delete existing API key!</p>';
-  }
-} else {
-  writeToLog($db, 'No API key nickname', $_SESSION['id']);
-  echo '<p>No API key nickname.</p>';
+if (!isset($_POST['keyid'])) {
+  writeToLog($db, 'No API key was given to delete', $_SESSION['id']);
+  adminFlash($_SESSION, 'danger', 'No API key was chosen, so nothing was deleted.');
+  adminFinish('serviceapikeys');
 }
-?>
-        <a href="./" class="btn btn-primary">Admin Portal</a>
-        <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+$keyid = $_POST['keyid'];
+if ($db->tryExecute('DELETE FROM apikeys WHERE apikeys_id = ?', [(int)$keyid])) {
+  writeToLog($db, 'Old service API key was deleted', $_SESSION['id']);
+  adminFlash($_SESSION, 'success', 'The service API key was deleted.');
+} else {
+  writeToLog($db, 'Failed to delete existing API key', $_SESSION['id'], 'WARN');
+  adminFlash($_SESSION, 'danger', 'The service API key could not be deleted.');
+}
+adminFinish('serviceapikeys');

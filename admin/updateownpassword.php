@@ -24,13 +24,6 @@
 ?>
 <?php
 require('_guard.php');
-include('../templates/_header.php');
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 writeToLog($db, 'Querying users for old password', $_SESSION['id']);
 $row = $db->one('SELECT user_password FROM users WHERE user_id = ?', [(int)$_SESSION['id']]);
 $oldhash = $row['user_password'] ?? '';
@@ -40,29 +33,20 @@ if (strlen($_POST['updateownpassword']) >= 14 && password_verify($_POST['oldpass
   $newhash = password_hash($_POST['updateownpassword'], PASSWORD_DEFAULT);
   if ($db->tryExecute('UPDATE users SET user_password = ? WHERE user_id = ?', [$newhash, (int)$_SESSION['id']])) {
     writeToLog($db, 'Updated own password', $_SESSION['id']);
-    echo '<p>Updated own password</p>';
+    adminFlash($_SESSION, 'success', 'Your password was changed.');
   } else {
     writeToLog($db, 'Error when updating own password', $_SESSION['id'], 'NERR');
     writeToLog($db, $db->lastError(), $_SESSION['id'], 'NERR');
-    echo '<p>Error: ' . e($db->lastError()) . '</p>';
+    adminFlash($_SESSION, 'danger', 'Your password could not be changed: ' . $db->lastError());
   }
 } elseif ($_POST['updateownpassword'] != $_POST['updateownpasswordconfirm']) {
   writeToLog($db, 'Failed password confirmation on password change attempt', $_SESSION['id'], 'WARN');
-  echo '<p>Passwords do not match.</p>';
-} elseif (password_verify($_POST['oldpassword'], $oldhash)) {
+  adminFlash($_SESSION, 'danger', 'The new passwords do not match.');
+} elseif (!password_verify($_POST['oldpassword'], $oldhash)) {
   writeToLog($db, 'Failed old password on password change attempt', $_SESSION['id'], 'WARN');
-  echo '<p>Old password is not correct.</p>';
+  adminFlash($_SESSION, 'danger', 'The old password is not correct.');
 } else {
   writeToLog($db, 'Failed password length requirement on password change attempt', $_SESSION['id'], 'WARN');
-  echo '<p>Password does not match minimum length requirement.</p>';
+  adminFlash($_SESSION, 'danger', 'The new password must be at least 14 characters.');
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+adminFinish('updatepassword');

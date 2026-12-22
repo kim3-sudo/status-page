@@ -25,66 +25,36 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'services:write');
-include('../templates/_header.php');
 writeToLog($db, 'Updating service', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $updateid = $_POST['updateid'];
 $updatename = $_POST['updatename'];
 $updategroup = $_POST['updategroup'];
 $updatedescription = $_POST['updatedescription'];
 $updatelink = $_POST['updatelink'];
-
 writeToLog($db, 'Updating service ' . $updateid, $_SESSION['id']);
-writeToLog($db, 'Updating service name to ' . $updatename, $_SESSION['id']);
-if ($db->tryExecute('UPDATE services SET service_name = ? WHERE service_id = ?', [$updatename, (int)$updateid])) {
-  writeToLog($db, 'Updated service name', $_SESSION['id']);
-  echo '<p>Updated service name</p>';
-} else {
-  writeToLog($db, 'Failed to update service name', $_SESSION['id'], 'WARN');
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
+
+// Each field is saved separately, as before. Any that fail are named in the message.
+$changes = [
+  'name' => ['service name', 'UPDATE services SET service_name = ? WHERE service_id = ?', [$updatename, (int)$updateid]],
+  'group' => ['service group', 'UPDATE services SET servicegroup_id = ? WHERE service_id = ?', [(int)$updategroup, (int)$updateid]],
+  'description' => ['service description', 'UPDATE services SET service_description = ? WHERE service_id = ?', [$updatedescription, (int)$updateid]],
+  'link' => ['service link', 'UPDATE services SET service_link = ? WHERE service_id = ?', [$updatelink, (int)$updateid]],
+];
+$failures = [];
+foreach ($changes as $change) {
+  [$what, $sql, $params] = $change;
+  writeToLog($db, 'Updating ' . $what . ' for service ' . $updateid, $_SESSION['id']);
+  if ($db->tryExecute($sql, $params)) {
+    writeToLog($db, 'Updated ' . $what . ' for service ' . $updateid, $_SESSION['id']);
+  } else {
+    writeToLog($db, 'Failed to update ' . $what . ' for service ' . $updateid, $_SESSION['id'], 'WARN');
+    $failures[] = $what . ' (' . $db->lastError() . ')';
+  }
 }
-?>
-<?php
-writeToLog($db, 'Updating service group to ' . $updategroup, $_SESSION['id']);
-if ($db->tryExecute('UPDATE services SET servicegroup_id = ? WHERE service_id = ?', [(int)$updategroup, (int)$updateid])) {
-  writeToLog($db, 'Updated service group', $_SESSION['id']);
-  echo '<p>Updated service group</p>';
+
+if ($failures === []) {
+  adminFlash($_SESSION, 'success', 'Saved the changes to the service.');
 } else {
-  writeToLog($db, 'Failed to update service group', $_SESSION['id'], 'WARN');
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
+  adminFlash($_SESSION, 'danger', 'Some changes were not saved: ' . implode('; ', $failures) . '.');
 }
-?>
-<?php
-writeToLog($db, 'Updating service description to ' . $updatedescription, $_SESSION['id']);
-if ($db->tryExecute('UPDATE services SET service_description = ? WHERE service_id = ?', [$updatedescription, (int)$updateid])) {
-  writeToLog($db, 'Updated service description', $_SESSION['id']);
-  echo '<p>Updated service description</p>';
-} else {
-  writeToLog($db, 'Failed to update service description', $_SESSION['id'], 'WARN');
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
-}
-?>
-<?php
-writeToLog($db, 'Updating service link to ' . $updatelink, $_SESSION['id']);
-if ($db->tryExecute('UPDATE services SET service_link = ? WHERE service_id = ?', [$updatelink, (int)$updateid])) {
-  writeToLog($db, 'Updated service link', $_SESSION['id']);
-  echo '<p>Updated service link</p>';
-} else {
-  writeToLog($db, 'Failed to update service link', $_SESSION['id'], 'WARN');
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
-}
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+adminFinish('manageservices');

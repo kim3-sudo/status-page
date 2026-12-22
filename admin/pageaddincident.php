@@ -25,7 +25,7 @@
 ?>
 <?php require('_guard.php');
 adminRequirePermission($db, $adminActor, 'incidents:write'); ?>
-  <div class="container collapse show notransition" id="addincident" data-bs-parent="#adminpanels">
+  <div class="container collapse notransition" id="addincident" data-bs-parent="#adminpanels">
     <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
     <h1 class="my-3">Add an incident</h1>
     <button type="button" class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#messagestylemodal">View Style Guide and Examples</button>

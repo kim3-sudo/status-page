@@ -30,14 +30,18 @@ use OTPHP\TOTP;
 <link href="../assets/quill/quill.snow.css" rel="stylesheet">
 <script src="../assets/quill/quill.js"></script>
 <div class="d-flex flex-column flex-md-row" style="margin-bottom: 40px;" id="actions">
-  <nav class="admin-sidebar d-flex flex-column flex-shrink-0 p-3 bg-light" aria-label="Admin">
+  <button class="btn btn-outline-secondary d-md-none mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#adminmenu" aria-controls="adminmenu" aria-expanded="false">Menu</button>
+  <nav class="admin-sidebar collapse d-md-flex flex-column flex-shrink-0 p-3 bg-light" id="adminmenu" aria-label="Admin">
     <ul class="list-unstyled ps-0">
+      <li class="mb-1">
+        <button type="button" class="btn btn-toggle btn-toggle-flat d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#overview" aria-controls="overview" aria-expanded="true">Overview</button>
+      </li>
 <?php if (adminCan($adminActor, 'incidents:write')): ?>
       <li class="mb-1">
         <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#incident-collapse" aria-expanded="true">Incidents and Maintenance</button>
         <div class="collapse show" id="incident-collapse">
           <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#addincident" aria-controls="addincident" aria-expanded="true" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded" aria-current="page">Add Incident</button></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#addincident" aria-controls="addincident" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Add Incident</button></li>
             <li><button type="button" data-bs-toggle="collapse" data-bs-target="#updateincident" aria-controls="updateincident" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Update Incident</button></li>
             <li><button type="button" data-bs-toggle="collapse" data-bs-target="#plannedmaintenance" aria-controls="plannedmaintenance" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Planned Maintenance</button></li>
           </ul>
@@ -57,22 +61,12 @@ use OTPHP\TOTP;
 <?php endif; ?>
 <?php if (adminCan($adminActor, 'pes:write')): ?>
       <li class="mb-1">
-        <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#pes-collapse" aria-expanded="false">Post-Event Summaries</button>
-        <div class="collapse" id="pes-collapse">
-          <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#pes" aria-controls="pes" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Post-Event Summaries</button></li>
-          </ul>
-        </div>
+        <button type="button" class="btn btn-toggle btn-toggle-flat d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#pes" aria-controls="pes" aria-expanded="false">Post-Event Summaries</button>
       </li>
 <?php endif; ?>
 <?php if (adminCan($adminActor, 'monitors:manage')): ?>
       <li class="mb-1">
-        <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#monitor-collapse" aria-expanded="false">Monitoring</button>
-        <div class="collapse" id="monitor-collapse">
-          <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
-            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#monitors" aria-controls="monitors" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Monitors</button></li>
-          </ul>
-        </div>
+        <button type="button" class="btn btn-toggle btn-toggle-flat d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#monitors" aria-controls="monitors" aria-expanded="false">Monitors</button>
       </li>
 <?php endif; ?>
 <?php if (adminCan($adminActor, 'settings:manage') || adminCan($adminActor, 'users:manage') || adminCan($adminActor, 'apikeys:manage')): ?>
@@ -82,7 +76,7 @@ use OTPHP\TOTP;
           <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
 <?php if (adminCan($adminActor, 'settings:manage')): ?>
             <li><button type="button" data-bs-toggle="collapse" data-bs-target="#systemsettings" aria-controls="systemsettings" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">System Settings</button></li>
-            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#emailsettings" aria-controls="emailsettings" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Email</button></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#emailsettings" aria-controls="emailsettings" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Email settings</button></li>
 <?php endif; ?>
 <?php if (adminCan($adminActor, 'users:manage')): ?>
             <li><button type="button" data-bs-toggle="collapse" data-bs-target="#adminuser" aria-controls="adminuser" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Admin Users</button></li>
@@ -100,8 +94,8 @@ use OTPHP\TOTP;
         <div class="collapse show" id="account-collapse">
           <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
             <li><button type="button" data-bs-toggle="collapse" data-bs-target="#updatepassword" aria-controls="updatepassword" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Update Password</button></li>
-            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#apikeys" aria-controls="apikeys" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">API Keys</button></li>
-            <li><a href="logout.php" class="link-body-emphasis d-inline-flex text-decoration-none rounded">Log out</a></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#apikeys" aria-controls="apikeys" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">My API keys</button></li>
+            <li><a href="logout.php" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Log out</a></li>
           </ul>
         </div>
       </li>
@@ -114,6 +108,28 @@ use OTPHP\TOTP;
 <?php
 // Page fragments refuse direct requests unless this is defined.
 define('ADMIN_PORTAL', true);
+
+// Messages from the last action, shown above the panels. A refused form also sends back
+// what was typed, so admin.js can fill it in again without retyping.
+$adminFlash = adminTakeFlash($_SESSION);
+foreach ($adminFlash['messages'] as $adminMessage) {
+  $adminKind = $adminMessage['kind'];
+  $adminClass = $adminKind === 'danger' ? 'danger' : $adminKind;
+  $adminRole = $adminKind === 'danger' ? 'alert' : 'status';
+  echo '<div class="alert alert-' . $adminClass . ' admin-flash" role="' . $adminRole . '">';
+  echo '<span>' . e($adminMessage['message']) . '</span>';
+  if ($adminMessage['link'] !== null) {
+    echo ' <a class="alert-link" href="#' . e($adminMessage['link']) . '">Go to ' . e(adminPanelLabels()[$adminMessage['link']]) . '</a>';
+  }
+  echo '</div>';
+}
+if ($adminFlash['keep'] !== null) {
+  echo '<script type="application/json" id="admin-keep">'
+    . json_encode($adminFlash['keep'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE)
+    . '</script>';
+}
+
+include('pageoverview.php');
 if (adminCan($adminActor, 'incidents:write')) { include('pageaddincident.php'); }
 if (adminCan($adminActor, 'incidents:write')) { include('pageupdateincident.php'); }
 if (adminCan($adminActor, 'services:write')) { include('pagemanageservices.php'); }
@@ -187,6 +203,20 @@ include('pagemodals.php');
 
 .scrollarea {
   overflow-y: auto;
+}
+
+/* A top-level item opens a panel directly, so it has no disclosure arrow. */
+.btn-toggle-flat::before,
+[data-bs-theme="dark"] .btn-toggle-flat::before {
+  content: none;
+}
+
+.admin-flash {
+  margin-top: 1rem;
+}
+.admin-flash:focus {
+  outline: 2px solid var(--bs-focus-ring-color, #86b7fe);
+  outline-offset: 2px;
 }
 
 </style>

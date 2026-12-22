@@ -9,14 +9,7 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'incidents:write');
-include('../templates/_header.php');
 require_once __DIR__ . '/../lib/incidents.php';
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 try {
   $incidentid = createIncident($db, [
     'title' => $_POST['addincidentdescription'] ?? '',
@@ -26,17 +19,10 @@ try {
     'services' => $_POST['affectedservices'] ?? [],
     'start' => $_POST['starttimestamp'] ?? '',
   ], $siteZone, (int)$_SESSION['id']);
-  echo '<p>Created incident ' . $incidentid . ' and set the affected services.</p>';
+  adminFlash($_SESSION, 'success', 'Created incident ' . $incidentid . ' and set the affected services.');
+  adminFinish('overview');
 } catch (IncidentValidationException $e) {
-  echo '<p class="text-danger">' . e($e->getMessage()) . '</p>';
+  adminKeepInput($_SESSION, 'addincident.php', $_POST);
+  adminFlash($_SESSION, 'danger', $e->getMessage());
+  adminFinish('addincident');
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>

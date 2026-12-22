@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The admin portal opens on an overview. It lists open incidents and planned maintenance, the monitors that are not passing, and a warning when enabled monitors are overdue for a check, which usually means cron is not running `monitor-run.php`.
+- An action returns to the panel it was taken in, with a message above the panels. Before, each action ended on its own result page. A refused form keeps what was typed, so it can be corrected without retyping. Messages that concern another panel link to it.
+- The open panel is kept in the URL, so a reload or a shared link opens the same panel.
+- Monitors: the edit form opens in a dialog, deleting a monitor asks for confirmation, and the last check time and its result are in separate columns. The cron line moved into a "How checks run" section.
+- Post-Event Summaries and Monitors are top-level items in the menu. The "Email" item is now "Email settings", and the personal keys item is now "My API keys".
+- On a phone the menu collapses behind a Menu button.
+- Adding or planning an incident: each service group has a Select all button.
+- The new service API key, a rotated personal key, the temporary password for a new user, and TOTP enrollment are still shown once on their own page. They are not kept in the session.
+
+### Fixed
+
+- The change-password form gave the wrong reason. A correct old password was reported as not correct, and a wrong old password with a long enough new password was reported as too short.
+
 ## 1.3.0 (Black Creek)
 
 Database version 0.4.1. Software version 1.3.0 (Black Creek) (`lib/version.php`).

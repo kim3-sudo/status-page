@@ -25,14 +25,7 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'settings:manage');
-include('../templates/_header.php');
 writeToLog($db, 'Updating setting value', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $setting_key = $_POST['setting_key'];
 $setting_value = $_POST['setting_value'];
 writeToLog($db, 'Updating setting key ' . $setting_key, $_SESSION['id']);
@@ -40,28 +33,19 @@ writeToLog($db, 'Updating setting value to ' . $setting_value, $_SESSION['id']);
 $policyerror = settingWriteError($setting_key, $setting_value, $adminActor);
 if ($policyerror !== null) {
   writeToLog($db, 'Refused setting change: ' . $policyerror, $_SESSION['id'], 'WARN');
-  echo '<p>Error: ' . e($policyerror) . '</p>';
-} else {
-  // Insert the key if it is missing (keys added after install, such as
-  // saml_email_attribute on older installs), otherwise update it.
-  try {
-    $db->upsert('settings', ['setting_key' => $setting_key, 'setting_value' => $setting_value], ['setting_key']);
-    SiteSettings::clear();
-    writeToLog($db, 'Updated setting', $_SESSION['id']);
-    echo '<p>Updated setting</p>';
-  } catch (PDOException $e) {
-    error_log('status-page: setting update failed: ' . $e->getMessage());
-    writeToLog($db, 'Failed to update setting', $_SESSION['id'], 'WARN');
-    echo '<p>Error: the setting could not be saved.</p>';
-  }
+  adminFlash($_SESSION, 'danger', $policyerror);
+  adminFinish('systemsettings');
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+// Insert the key if it is missing (keys added after install, such as
+// saml_email_attribute on older installs), otherwise update it.
+try {
+  $db->upsert('settings', ['setting_key' => $setting_key, 'setting_value' => $setting_value], ['setting_key']);
+  SiteSettings::clear();
+  writeToLog($db, 'Updated setting', $_SESSION['id']);
+  adminFlash($_SESSION, 'success', 'Saved the setting.');
+} catch (PDOException $e) {
+  error_log('status-page: setting update failed: ' . $e->getMessage());
+  writeToLog($db, 'Failed to update setting', $_SESSION['id'], 'WARN');
+  adminFlash($_SESSION, 'danger', 'The setting could not be saved.');
+}
+adminFinish('systemsettings');

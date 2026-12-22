@@ -25,35 +25,21 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'services:write');
-include('../templates/_header.php');
 writeToLog($db, 'Deleting service', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $deleteserviceid = (int)($_POST['deleteserviceid'] ?? 0);
 writeToLog($db, 'Deleting service ' . $deleteserviceid, $_SESSION['id']);
 // Incident history refers to the service. Deleting it would lose that history, so refuse.
 if ((int)$db->value('SELECT COUNT(*) FROM monitors WHERE monitor_service_id = ?', [$deleteserviceid]) > 0) {
   writeToLog($db, 'Refused to delete service ' . $deleteserviceid . ': a monitor reports on it', $_SESSION['id'], 'WARN');
-  echo '<p class="text-danger">A monitor reports on this service, so it cannot be deleted. Delete or change the monitor first.</p>';
+  adminFlash($_SESSION, 'danger', 'This service cannot be deleted, because a monitor reports on it. Delete or change that monitor first.', 'monitors');
 } elseif ((int)$db->value('SELECT COUNT(*) FROM incident_service WHERE service_id = ?', [$deleteserviceid]) > 0) {
   writeToLog($db, 'Refused to delete service ' . $deleteserviceid . ': it has incident history', $_SESSION['id'], 'WARN');
-  echo '<p class="text-danger">This service appears in incident history, so it cannot be deleted. Its history would lose its meaning.</p>';
-} else {
-  $db->execute('DELETE FROM services WHERE service_id = ?', [$deleteserviceid]);
+  adminFlash($_SESSION, 'danger', 'This service cannot be deleted, because it appears in incident history. Deleting it would lose the meaning of that history.');
+} elseif ($db->tryExecute('DELETE FROM services WHERE service_id = ?', [$deleteserviceid])) {
   writeToLog($db, 'Deleted the service', $_SESSION['id']);
-  echo '<p>Deleted service</p>';
+  adminFlash($_SESSION, 'success', 'Deleted the service.');
+} else {
+  writeToLog($db, 'Failed to delete the service', $_SESSION['id'], 'WARN');
+  adminFlash($_SESSION, 'danger', 'Could not delete the service: ' . $db->lastError());
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+adminFinish('manageservices');

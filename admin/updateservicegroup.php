@@ -25,31 +25,15 @@
 <?php
 require('_guard.php');
 adminRequirePermission($db, $adminActor, 'services:write');
-include('../templates/_header.php');
 writeToLog($db, 'Updating service group', $_SESSION['id']);
-?>
-<div class="d-flex flex-row">
-  <div class="container">
-    <div class="row">
-      <div class="col">
-<?php
 $updateservicegroupid = $_POST['updateservicegroupid'];
 $updateservicegroupname = $_POST['updateservicegroupname'];
 writeToLog($db, 'Updating service group ' . $updateservicegroupid, $_SESSION['id']);
 if ($db->tryExecute('UPDATE servicegroups SET servicegroup_name = ? WHERE servicegroup_id = ?', [$updateservicegroupname, (int)$updateservicegroupid])) {
   writeToLog($db, 'Updated service group name to ' . $updateservicegroupname, $_SESSION['id']);
-  echo '<p>Updated service group</p>';
+  adminFlash($_SESSION, 'success', 'Saved the service group.');
 } else {
   writeToLog($db, 'Failed to update service group name', $_SESSION['id'], 'NERR');
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
+  adminFlash($_SESSION, 'danger', 'Could not save the service group: ' . $db->lastError());
 }
-?>
-      <a href="./" class="btn btn-primary">Admin Portal</a>
-      <button class="btn btn-secondary" data-history-back>Go Back</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-include('../templates/_footer.php');
-?>
+adminFinish('managegroups');
