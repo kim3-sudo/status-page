@@ -28,7 +28,7 @@
 
 if (!function_exists('selectMigrationsToApply')) {
   /**
-   * @param array<string> $availableVersions Version strings found in install/migrations/
+   * @param array<string> $availableVersions Version strings found in migrations/
    * @return array<string> The subset that should be applied, in ascending order
    */
   function selectMigrationsToApply(array $availableVersions, string $currentVersion, string $targetVersion): array {

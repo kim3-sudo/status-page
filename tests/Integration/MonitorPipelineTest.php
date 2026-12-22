@@ -368,7 +368,7 @@ final class MonitorPipelineTest extends TestCase
         $this->setSetting('mail_password', 'plain-smtp-secret');
         $this->db->execute("UPDATE users SET user_totpsecret = 'JBSWY3DPEHPK3PXP' WHERE user_id = 1");
 
-        $migrate = require PROJECT_ROOT . '/install/migrations/0.4.1.php';
+        $migrate = require PROJECT_ROOT . '/migrations/0.4.1.php';
         $migrate($this->db);
         $migrate($this->db);
 
@@ -393,7 +393,7 @@ final class MonitorPipelineTest extends TestCase
         ], 'user_id');
         $this->db->execute("INSERT INTO user_permissions (user_id, permission) VALUES (3, 'services:write')");
 
-        $migrate = require PROJECT_ROOT . '/install/migrations/0.4.0.php';
+        $migrate = require PROJECT_ROOT . '/migrations/0.4.0.php';
         $migrate($this->db);
         $migrate($this->db);
 

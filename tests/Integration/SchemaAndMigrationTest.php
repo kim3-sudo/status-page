@@ -172,7 +172,7 @@ final class SchemaAndMigrationTest extends TestCase
     {
         $this->db->upsert('settings', ['setting_key' => 'enable_sso', 'setting_value' => '1'], ['setting_key']);
 
-        $migrate = require PROJECT_ROOT . '/install/migrations/0.2.0.php';
+        $migrate = require PROJECT_ROOT . '/migrations/0.2.0.php';
         $migrate($this->db);
         $migrate($this->db); // re-run
 
@@ -384,7 +384,7 @@ final class SchemaAndMigrationTest extends TestCase
 
     private function runMigration(string $version): void
     {
-        $migrate = require PROJECT_ROOT . '/install/migrations/' . $version . '.php';
+        $migrate = require PROJECT_ROOT . '/migrations/' . $version . '.php';
         $migrate($this->db);
     }
 }

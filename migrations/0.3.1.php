@@ -21,7 +21,7 @@
 // Every step checks whether it has already run, so re-running after an
 // interrupted upgrade is safe.
 
-require_once __DIR__ . '/../../lib/apikeys.php';
+require_once __DIR__ . '/../lib/apikeys.php';
 
 return function (Db $db): void {
   if (!$db->hasColumn('apikeys', 'apikeys_key_hash')) {

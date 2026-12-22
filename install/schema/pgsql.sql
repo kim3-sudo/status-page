@@ -1,6 +1,6 @@
 -- Status Page schema for PostgreSQL. Used by install/run.php on FRESH installs
 -- only: it drops and recreates every table. Upgrades of existing installs go
--- through install/migrations/ instead. Keep this file in step with
+-- through migrations/ instead. Keep this file in step with
 -- install/schema/mysql.sql.
 --
 -- Timestamps are stored in UTC for rows where incident_update_utc is true.

@@ -28,14 +28,14 @@
 // install/ does.
 //
 // How it works: DATABASE_VERSION in lib/version.php is the version
-// this codebase expects. Each file in install/migrations/ is named after
+// this codebase expects. Each file in migrations/ is named after
 // the database_version it upgrades TO and returns a callable that applies
 // that step. On each run, every migration newer than the currently
 // installed database_version (read from the `settings` table) and up to
 // DATABASE_VERSION is applied in order, and database_version is updated
 // after each one succeeds — so an interrupted upgrade can simply be
 // re-run and picks up where it left off. Migrations must be idempotent
-// (see install/migrations/0.3.0.php for the pattern) since a migration
+// (see migrations/0.3.0.php for the pattern) since a migration
 // can be re-applied if the script dies after the schema change but before
 // the version bookkeeping is written.
 //
@@ -49,7 +49,7 @@ if (php_sapi_name() !== 'cli') {
 require_once __DIR__ . '/lib/bootstrap.php';
 require_once __DIR__ . '/lib/db_helpers.php';
 require_once __DIR__ . '/lib/version.php';
-require_once __DIR__ . '/install/_migration_functions.php';
+require_once __DIR__ . '/lib/migration_functions.php';
 
 function upgradeLog(string $message): void {
   echo $message . PHP_EOL;
@@ -77,14 +77,14 @@ if (version_compare($currentVersion, DATABASE_VERSION, '>=')) {
   upgradeLog('Database is already up to date.');
 } else {
   $availableFiles = [];
-  foreach (glob(__DIR__ . '/install/migrations/*.php') as $file) {
+  foreach (glob(__DIR__ . '/migrations/*.php') as $file) {
     $availableFiles[basename($file, '.php')] = $file;
   }
 
   $versionsToApply = selectMigrationsToApply(array_keys($availableFiles), $currentVersion, DATABASE_VERSION);
 
   if (empty($versionsToApply)) {
-    upgradeLog('No migration files found between the current and target version — check install/migrations/.');
+    upgradeLog('No migration files found between the current and target version — check migrations/.');
     exit(1);
   }
 

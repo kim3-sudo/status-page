@@ -4,7 +4,7 @@ namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 
-require_once PROJECT_ROOT . '/install/_migration_functions.php';
+require_once PROJECT_ROOT . '/lib/migration_functions.php';
 
 final class MigrationSelectionTest extends TestCase
 {

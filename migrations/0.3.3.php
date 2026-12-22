@@ -20,7 +20,7 @@
 // Every step checks whether it has already run, so re-running after an interrupted
 // upgrade is safe.
 
-require_once __DIR__ . '/../../lib/authz.php';
+require_once __DIR__ . '/../lib/authz.php';
 
 return function (Db $db): void {
   if (!$db->hasTable('user_permissions')) {

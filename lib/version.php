@@ -35,20 +35,20 @@ if (!defined('SOFTWARE_VERSION')) {
 // DATABASE_VERSION tracks the schema/settings shape, independently of
 // SOFTWARE_VERSION — a release can ship with no database changes at all.
 // 0.2.0: SAML integration added expected `settings` rows; see
-//        install/migrations/0.2.0.php.
+//        migrations/0.2.0.php.
 // 0.3.0: UTC flag on incident updates, the incident_service join table, and
-//        the audit_policy setting; see install/migrations/0.3.0.php.
+//        the audit_policy setting; see migrations/0.3.0.php.
 // 0.3.1: API keys stored as SHA-256 hashes (the plaintext column is removed) and
-//        the log_retention_days setting; see install/migrations/0.3.1.php.
+//        the log_retention_days setting; see migrations/0.3.1.php.
 // 0.3.2: services.service_status_short and incident.incident_describes_ids removed;
-//        see install/migrations/0.3.2.php.
+//        see migrations/0.3.2.php.
 // 0.3.3: user_permissions table, apikeys.apikeys_scopes, and the grants that keep
-//        existing admins' access unchanged; see install/migrations/0.3.3.php.
+//        existing admins' access unchanged; see migrations/0.3.3.php.
 // 0.4.0: monitors, notification_queue and subscribers tables, the mail and site_url
-//        settings, and the monitors:manage grant; see install/migrations/0.4.0.php.
+//        settings, and the monitors:manage grant; see migrations/0.4.0.php.
 // 0.4.1: monitors choose how their incidents are handled and which statuses to set;
 //        secrets (SMTP password, TOTP secrets) are encrypted with a key file. See
-//        install/migrations/0.4.1.php.
+//        migrations/0.4.1.php.
 if (!defined('DATABASE_VERSION')) {
   define('DATABASE_VERSION', '0.4.1');
 }

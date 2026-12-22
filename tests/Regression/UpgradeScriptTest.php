@@ -14,7 +14,7 @@ final class UpgradeScriptTest extends TestCase
 
     public function testEveryMigrationFileIsValidlyNamedAndReturnsACallable(): void
     {
-        $files = glob(PROJECT_ROOT . '/install/migrations/*.php');
+        $files = glob(PROJECT_ROOT . '/migrations/*.php');
         $this->assertNotEmpty($files, 'expected at least one migration file to exist');
 
         foreach ($files as $file) {
@@ -33,8 +33,8 @@ final class UpgradeScriptTest extends TestCase
     {
         require_once PROJECT_ROOT . '/lib/version.php';
         $this->assertFileExists(
-            PROJECT_ROOT . '/install/migrations/' . DATABASE_VERSION . '.php',
-            'DATABASE_VERSION in lib/version.php should have a corresponding install/migrations/ file'
+            PROJECT_ROOT . '/migrations/' . DATABASE_VERSION . '.php',
+            'DATABASE_VERSION in lib/version.php should have a corresponding migrations/ file'
         );
     }
 }

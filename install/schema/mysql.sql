@@ -1,6 +1,6 @@
 -- Status Page schema for MySQL and MariaDB. Used by install/run.php on FRESH
 -- installs only: it drops and recreates every table. Upgrades of existing
--- installs go through install/migrations/ instead. Keep this file in step with
+-- installs go through migrations/ instead. Keep this file in step with
 -- install/schema/pgsql.sql.
 --
 -- Timestamps are stored in UTC for rows where incident_update_utc is true.

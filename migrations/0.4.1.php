@@ -18,7 +18,7 @@
 // Every step checks whether it has already run, so re-running after an interrupted
 // upgrade is safe.
 
-require_once __DIR__ . '/../../lib/secrets.php';
+require_once __DIR__ . '/../lib/secrets.php';
 
 return function (Db $db): void {
   $columns = [
