@@ -21,6 +21,7 @@ This release also includes the 0.3.3 changes listed below.
 - Deleting a service that a monitor reports on is refused, the same as one with incident history.
 - Migration 0.4.1 replaces the monitor publish flag with the handling mode. Existing monitors that published keep marking the status page automatically.
 - The public status page shows a subscribe form once the public address is set.
+- The admin API guide is the OpenAPI reference (`docs/api/index.html`, rendered by Redocly). The hand-written modal that described older endpoints is removed, and the API Keys pages link to the reference.
 - `composer.json` requires `phpmailer/phpmailer` ^7.5.
 
 ### Fixed

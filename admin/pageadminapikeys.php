@@ -45,7 +45,7 @@ adminRequirePermission($db, $adminActor, 'apikeys:manage'); ?>
       </fieldset>
       <button type="submit" class="btn btn-primary">Generate New Service API Key</button>
     </form>
-    <button type="button" class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#apiguide">API Guide</button>
+    <a class="btn btn-primary mt-3" href="../docs/api/index.html" target="_blank" rel="noopener">API Reference <span class="visually-hidden">(opens in a new tab)</span></a>
     <hr class="my-3">
     <h2 class="my-3">Service API Keys</h2>
     <div class="table-responsive">

@@ -483,3 +483,6 @@ composer.lock
 
 # Node tooling for the API reference (package.json, docs/api)
 node_modules/
+
+# PHP unit test cache
+.phpunit.result.cache

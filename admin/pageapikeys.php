@@ -32,5 +32,5 @@
       <input type="text" name="confirmation" id="confirmapikeyrotation" class="form-control mb-3">
       <button type="submit" class="btn btn-danger">Rotate API Keys</button>
     </form>
-    <button type="button" class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#apiguide">API Guide</button>
+    <a class="btn btn-primary mt-3" href="../docs/api/index.html" target="_blank" rel="noopener">API Reference <span class="visually-hidden">(opens in a new tab)</span></a>
   </div>
