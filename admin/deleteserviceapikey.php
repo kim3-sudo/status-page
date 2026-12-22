@@ -24,6 +24,7 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'apikeys:manage');
 include('../templates/_header.php');
 writeToLog($db, 'Existing service API key is being deleted', $_SESSION['id']);
 ?>

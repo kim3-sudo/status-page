@@ -7,8 +7,8 @@
 -- Rows without that flag are site-local (see lib/time.php).
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS incident_service, incident_update, incident, services, servicegroups,
-  service_status, incident_status, pes, settings, apikeys, users, log;
+DROP TABLE IF EXISTS monitors, notification_queue, subscribers, incident_service, incident_update, incident, services, servicegroups,
+  service_status, incident_status, pes, settings, apikeys, user_permissions, users, log;
 SET FOREIGN_KEY_CHECKS = 1;
 
 CREATE TABLE log (
@@ -28,6 +28,15 @@ CREATE TABLE users (
   user_issuperuser BOOLEAN DEFAULT FALSE,
   user_totpenabled BOOLEAN DEFAULT FALSE,
   user_totpsecret VARCHAR(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Permissions granted to non-superuser accounts (lib/authz.php). Superusers hold every
+-- permission without rows here.
+CREATE TABLE user_permissions (
+  user_id INT NOT NULL,
+  permission VARCHAR(64) NOT NULL,
+  PRIMARY KEY (user_id, permission),
+  CONSTRAINT user_permissions_ibfk_1 FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE settings (
@@ -113,8 +122,75 @@ CREATE TABLE apikeys (
   apikeys_key_hash VARCHAR(64) DEFAULT NULL,
   apikeys_nickname VARCHAR(128) DEFAULT NULL,
   apikeys_is_personal BOOLEAN DEFAULT NULL,
+  apikeys_scopes VARCHAR(512) DEFAULT NULL,
   UNIQUE KEY apikeys_key_hash_unique (apikeys_key_hash),
   CONSTRAINT users_ibfk_9 FOREIGN KEY (apikeys_user_id) REFERENCES users (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Monitors check other applications over HTTP(S). A monitor drives the state of one
+-- service: its state moves between OPE, DEG and MAJ as checks pass or fail.
+-- monitor_next_check and the other timestamps are Unix epoch seconds.
+CREATE TABLE monitors (
+  monitor_id INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
+  monitor_name VARCHAR(64) NOT NULL,
+  monitor_url VARCHAR(255) NOT NULL,
+  monitor_service_id INT NOT NULL,
+  monitor_owner_user_id INT DEFAULT NULL,
+  monitor_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  monitor_incident_mode VARCHAR(8) NOT NULL DEFAULT 'notify',
+  monitor_degraded_severity VARCHAR(3) NOT NULL DEFAULT 'DEG',
+  monitor_down_severity VARCHAR(3) NOT NULL DEFAULT 'MAJ',
+  monitor_incident_status VARCHAR(3) NOT NULL DEFAULT 'INV',
+  monitor_interval_seconds INT NOT NULL DEFAULT 60,
+  monitor_timeout_seconds INT NOT NULL DEFAULT 10,
+  monitor_degrade_after INT NOT NULL DEFAULT 2,
+  monitor_down_after INT NOT NULL DEFAULT 4,
+  monitor_slow_ms INT NOT NULL DEFAULT 2000,
+  monitor_state VARCHAR(3) NOT NULL DEFAULT 'OPE',
+  monitor_failures INT NOT NULL DEFAULT 0,
+  monitor_slow_checks INT NOT NULL DEFAULT 0,
+  monitor_incident_id INT DEFAULT NULL,
+  monitor_next_check BIGINT NOT NULL DEFAULT 0,
+  monitor_last_checked BIGINT DEFAULT NULL,
+  monitor_last_latency_ms INT DEFAULT NULL,
+  monitor_last_http_status INT DEFAULT NULL,
+  monitor_last_error VARCHAR(255) DEFAULT NULL,
+  KEY monitors_due (monitor_enabled, monitor_next_check),
+  KEY monitors_service (monitor_service_id),
+  CONSTRAINT monitors_service_fk FOREIGN KEY (monitor_service_id) REFERENCES services (service_id),
+  CONSTRAINT monitors_owner_fk FOREIGN KEY (monitor_owner_user_id) REFERENCES users (user_id) ON DELETE SET NULL,
+  CONSTRAINT monitors_state_fk FOREIGN KEY (monitor_state) REFERENCES service_status (service_status_code),
+  CONSTRAINT monitors_incident_fk FOREIGN KEY (monitor_incident_id) REFERENCES incident (incident_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Outgoing email. Rows are written inside the transaction that causes them, then sent
+-- by send-notifications.php. A row that keeps failing is marked FAILED.
+CREATE TABLE notification_queue (
+  notification_id INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
+  notification_recipient VARCHAR(255) NOT NULL,
+  notification_subject VARCHAR(255) NOT NULL,
+  notification_body TEXT NOT NULL,
+  notification_status VARCHAR(8) NOT NULL DEFAULT 'PENDING',
+  notification_attempts INT NOT NULL DEFAULT 0,
+  notification_next_attempt BIGINT NOT NULL DEFAULT 0,
+  notification_last_error VARCHAR(255) DEFAULT NULL,
+  notification_created BIGINT NOT NULL,
+  notification_sent BIGINT DEFAULT NULL,
+  KEY notification_due (notification_status, notification_next_attempt)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Public subscribers. A subscriber receives incident emails only after confirming the
+-- address, and can unsubscribe at any time using the token in each email.
+CREATE TABLE subscribers (
+  subscriber_id INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
+  subscriber_email VARCHAR(255) NOT NULL,
+  subscriber_token VARCHAR(64) NOT NULL,
+  subscriber_token_issued BIGINT NOT NULL,
+  subscriber_confirmed BIGINT DEFAULT NULL,
+  subscriber_unsubscribed BIGINT DEFAULT NULL,
+  subscriber_created BIGINT NOT NULL,
+  UNIQUE KEY subscriber_email_unique (subscriber_email),
+  UNIQUE KEY subscriber_token_unique (subscriber_token)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO incident_status (incident_status_code, incident_status_description) VALUES

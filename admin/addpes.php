@@ -24,6 +24,7 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'pes:write');
 include('../templates/_header.php');
 writeToLog($db, 'Creating new PES', $_SESSION['id']);
 ?>

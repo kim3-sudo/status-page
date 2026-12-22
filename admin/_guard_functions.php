@@ -26,8 +26,57 @@
 // file is safe to require directly from tests. admin/_guard.php requires
 // this file and then applies the side-effecting part (redirect + exit).
 
+require_once __DIR__ . '/../lib/authz.php';
+
 if (!function_exists('isAdminSessionValid')) {
   function isAdminSessionValid(array $session): bool {
     return isset($session['id']);
+  }
+}
+
+if (!function_exists('adminCan')) {
+  /** True when the signed-in actor may use $permission. Use it to decide what to show. */
+  function adminCan(Principal $actor, string $permission): bool {
+    return authzCan($actor, $permission);
+  }
+}
+
+if (!function_exists('adminRequirePermission')) {
+  /**
+   * Ends the request with 403 unless $actor may use $permission. Every admin entry point
+   * calls this, usually straight after require('_guard.php'). A denial is written to the
+   * audit log with its reason.
+   */
+  function adminRequirePermission(Db $db, Principal $actor, string $permission): void {
+    $decision = authzDecide($actor, $permission);
+    if ($decision['allowed']) {
+      return;
+    }
+    writeToLog($db, "Denied $permission for user {$actor->userId}: {$decision['reason']}", $actor->userId, 'WARN');
+    http_response_code(403);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Forbidden</title></head>'
+      . '<body><h1>Forbidden</h1><p>Your account does not have permission to do this. Ask a superuser to grant it.</p>'
+      . '<p><a href="./">Admin Portal</a></p></body></html>';
+    exit;
+  }
+}
+
+if (!function_exists('adminUserActionError')) {
+  /**
+   * Checks an action on another account. Returns the reason it is refused, or null when
+   * it may go ahead. Two rules protect against lockout, whatever the actor's grants:
+   *   - a non-superuser cannot change or delete a superuser account;
+   *   - nobody can delete their own account.
+   */
+  function adminUserActionError(Db $db, Principal $actor, int $targetId, bool $delete): ?string {
+    if ($delete && $targetId === $actor->userId) {
+      return 'You cannot delete your own account.';
+    }
+    $target = loadPrincipal($db, $targetId);
+    if ($target !== null && $target->superuser && !$actor->superuser) {
+      return 'Only a superuser can change a superuser account.';
+    }
+    return null;
   }
 }

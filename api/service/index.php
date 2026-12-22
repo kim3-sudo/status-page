@@ -29,9 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
   die('Method Not Allowed');
 }
 
-$userid = apiAuthenticateRequest($db, 'service API');
-if ($userid === null) {
+$principal = apiAuthenticatePrincipal($db, 'service API');
+if ($principal === null) {
   apiUnauthorized();
+  exit;
+}
+if (!apiAllows($db, $principal, 'services:read')) {
+  apiForbidden();
   exit;
 }
 

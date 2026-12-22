@@ -24,6 +24,7 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'users:manage');
 include('../templates/_header.php');
 ?>
 <div class="d-flex flex-row">
@@ -35,6 +36,16 @@ $updateuserid = $_POST['updateuserid'];
 $updateuserfirstname = $_POST['updateuserfirstname'];
 $updateuserlastname = $_POST['updateuserlastname'];
 $updateuseremail = $_POST['updateuseremail'];
+
+$refusal = adminUserActionError($db, $adminActor, (int)$updateuserid, false);
+if ($refusal !== null) {
+  writeToLog($db, 'Refused user update for ID ' . $updateuserid . ': ' . $refusal, $adminActor->userId, 'WARN');
+  echo '<p>Error: ' . e($refusal) . '</p>';
+  echo '<a href="./" class="btn btn-primary">Admin Portal</a> <button class="btn btn-secondary" data-history-back>Go Back</button>';
+  echo '</div></div></div></div>';
+  include('../templates/_footer.php');
+  exit;
+}
 
 writeToLog($db, 'Updating user first name for ID ' . $updateuserid, $_SESSION['id']);
 if ($db->tryExecute('UPDATE users SET user_first_name = ? WHERE user_id = ?', [$updateuserfirstname, (int)$updateuserid])) {
@@ -66,9 +77,9 @@ if ($db->tryExecute('UPDATE users SET user_email = ? WHERE user_id = ?', [$updat
 }
 ?>
 <?php
-if ($_SESSION['suflag'] == 1) {
-  writeToLog($db, 'Superuser flag is set', $_SESSION['id']);
-  if ($_POST['updateuserpassword'] != '') {
+if (adminCan($adminActor, 'users:credentials')) {
+  writeToLog($db, 'Credentials permission is held, so a password may be set', $_SESSION['id']);
+  if (($_POST['updateuserpassword'] ?? '') !== '') {
     writeToLog($db, 'Password update by admin is not blank, so setting new one', $_SESSION['id']);
     $newhash = password_hash($_POST['updateuserpassword'], PASSWORD_DEFAULT);
     if ($db->tryExecute('UPDATE users SET user_password = ? WHERE user_id = ?', [$newhash, (int)$updateuserid])) {

@@ -24,6 +24,7 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'settings:manage');
 include('../templates/_header.php');
 writeToLog($db, 'Updating setting value', $_SESSION['id']);
 ?>
@@ -36,7 +37,7 @@ $setting_key = $_POST['setting_key'];
 $setting_value = $_POST['setting_value'];
 writeToLog($db, 'Updating setting key ' . $setting_key, $_SESSION['id']);
 writeToLog($db, 'Updating setting value to ' . $setting_value, $_SESSION['id']);
-$policyerror = settingWriteError($setting_key, $setting_value, $_SESSION);
+$policyerror = settingWriteError($setting_key, $setting_value, $adminActor);
 if ($policyerror !== null) {
   writeToLog($db, 'Refused setting change: ' . $policyerror, $_SESSION['id'], 'WARN');
   echo '<p>Error: ' . e($policyerror) . '</p>';

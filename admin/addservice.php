@@ -24,6 +24,7 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'services:write');
 include('../templates/_header.php');
 writeToLog($db, 'Creating new service', $_SESSION['id']);
 ?>

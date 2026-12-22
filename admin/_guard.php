@@ -38,3 +38,17 @@ if (!isAdminSessionValid($_SESSION)) {
   header('Location: ../login.php');
   exit;
 }
+
+// Authentication says who is signed in. The actor is then loaded from the database on
+// every request, so a deleted account, or a grant that was just removed, takes effect
+// immediately. The session is not trusted for permissions. Pages check the actor
+// with adminRequirePermission() (admin/_guard_functions.php) or adminCan().
+require_once __DIR__ . '/../lib/bootstrap.php';
+require_once __DIR__ . '/../lib/authz.php';
+if (!isset($adminActor) || !($adminActor instanceof Principal)) {
+  $adminActor = loadPrincipal($db, (int)$_SESSION['id']);
+}
+if ($adminActor === null) {
+  header('Location: ../login.php');
+  exit;
+}

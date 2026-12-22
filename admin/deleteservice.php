@@ -24,6 +24,7 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'services:write');
 include('../templates/_header.php');
 writeToLog($db, 'Deleting service', $_SESSION['id']);
 ?>
@@ -35,7 +36,10 @@ writeToLog($db, 'Deleting service', $_SESSION['id']);
 $deleteserviceid = (int)($_POST['deleteserviceid'] ?? 0);
 writeToLog($db, 'Deleting service ' . $deleteserviceid, $_SESSION['id']);
 // Incident history refers to the service. Deleting it would lose that history, so refuse.
-if ((int)$db->value('SELECT COUNT(*) FROM incident_service WHERE service_id = ?', [$deleteserviceid]) > 0) {
+if ((int)$db->value('SELECT COUNT(*) FROM monitors WHERE monitor_service_id = ?', [$deleteserviceid]) > 0) {
+  writeToLog($db, 'Refused to delete service ' . $deleteserviceid . ': a monitor reports on it', $_SESSION['id'], 'WARN');
+  echo '<p class="text-danger">A monitor reports on this service, so it cannot be deleted. Delete or change the monitor first.</p>';
+} elseif ((int)$db->value('SELECT COUNT(*) FROM incident_service WHERE service_id = ?', [$deleteserviceid]) > 0) {
   writeToLog($db, 'Refused to delete service ' . $deleteserviceid . ': it has incident history', $_SESSION['id'], 'WARN');
   echo '<p class="text-danger">This service appears in incident history, so it cannot be deleted. Its history would lose its meaning.</p>';
 } else {

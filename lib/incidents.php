@@ -30,6 +30,7 @@ require_once __DIR__ . '/sanitize.php';
 require_once __DIR__ . '/status.php';
 require_once __DIR__ . '/status_model.php';
 require_once __DIR__ . '/time.php';
+require_once __DIR__ . '/notifications.php';
 
 /** Bad input from an admin form or an API caller. The message is safe to show. */
 final class IncidentValidationException extends InvalidArgumentException
@@ -181,6 +182,7 @@ function createIncident(Db $db, array $input, DateTimeZone $zone, int $actorId, 
                 'severity' => $severity,
             ], ['incident_id', 'service_id']);
         }
+        notifySubscribersOfIncident($db, $incidentId, 'New incident', $body, $now);
         auditWrite($db, "Created incident $incidentId: $title", $actorId, 'INFO');
         return $incidentId;
     });
@@ -221,6 +223,7 @@ function addIncidentUpdate(Db $db, int $incidentId, array $input, DateTimeZone $
         if ($thisEpoch >= $latestEpoch) {
             $db->execute('UPDATE incident SET incident_status_short = ? WHERE incident_id = ?', [$status, $incidentId]);
         }
+        notifySubscribersOfIncident($db, $incidentId, 'Update', $body, $now);
         auditWrite($db, "Added update to incident $incidentId", $actorId, 'INFO');
     });
 }
@@ -285,9 +288,28 @@ function scheduleMaintenance(Db $db, array $input, DateTimeZone $zone, int $acto
                 'severity' => 'PLA',
             ], ['incident_id', 'service_id']);
         }
+        notifySubscribersOfIncident($db, $incidentId, 'Planned maintenance', $message, $now, "from " . epochToSiteLocal(strtotime($startUtc . ' UTC'), $zone)->format('Y-m-d H:i T') . " to " . epochToSiteLocal(strtotime($endUtc . ' UTC'), $zone)->format('Y-m-d H:i T'));
         auditWrite($db, "Scheduled maintenance $incidentId: $title", $actorId, 'INFO');
         return $incidentId;
     });
+}
+
+/**
+ * Emails confirmed subscribers about an incident change. Call it inside the transaction
+ * that made the change, so the email is queued only if the change is saved.
+ */
+function notifySubscribersOfIncident(Db $db, int $incidentId, string $kind, string $bodyHtml, int $now, string $detail = ''): void
+{
+    $row = $db->one(
+        'SELECT i.incident_description, st.incident_status_description FROM incident i
+         LEFT JOIN incident_status st ON st.incident_status_code = i.incident_status_short
+         WHERE i.incident_id = ?',
+        [$incidentId]
+    );
+    $title = (string)($row['incident_description'] ?? '');
+    $status = (string)($row['incident_status_description'] ?? '');
+    $headline = $kind . ': ' . $title . ($detail !== '' ? ' (' . $detail . ')' : '') . "\nStatus: " . $status;
+    queueSubscriberNotices($db, 'Status update: ' . $title, $headline, $bodyHtml, $now);
 }
 
 /**

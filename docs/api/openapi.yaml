@@ -1,0 +1,733 @@
+openapi: 3.1.0
+info:
+  title: Status Page API
+  version: 1.0.0
+  summary: Read service status and manage incidents and maintenance.
+  description: |
+    The Status Page API lets other systems read the current state of your services and
+    publish incidents and maintenance windows.
+
+    ## Versions
+
+    Version 1 lives under `/api/v1` and is the API to build against. It is described
+    in full on this page.
+
+    The original endpoints (`/api/incident/` and `/api/service/`) still work. They are
+    documented at the end of this page and marked deprecated. They will be removed in a
+    later release.
+
+    ## Authentication
+
+    Every request needs an API key. Send it in the `Authorization` header:
+
+    ```
+    Authorization: Bearer <your key>
+    ```
+
+    API keys are created in the admin portal under **Service API Keys** (for a key
+    shared by a system) or **API Keys** (your own personal key). A key is shown once,
+    when it is created.
+
+    Version 1 accepts the key only in the `Authorization` header. A key in the URL or a
+    form field is refused.
+
+    ## Permissions
+
+    Each key has a set of permissions, called scopes. A key can only use the
+    permissions its owner holds, and a key cannot be given more than that. Every
+    endpoint below lists the permission it needs. A request without the permission gets
+    `403 Forbidden`.
+
+    | Permission | Allows |
+    | --- | --- |
+    | `status:read` | Read the overall status. |
+    | `services:read` | Read services and service groups. |
+    | `incidents:read` | Read incidents and their updates. |
+    | `incidents:write` | Create incidents, add updates, and schedule maintenance. |
+
+    Every account can read the status, services and incidents. Writing needs
+    `incidents:write`, which a superuser grants.
+
+    ## Times
+
+    Timestamps in responses are ISO 8601 in UTC, for example `2026-12-21T15:00:00Z`.
+
+    Timestamps you send (`start`, `end`, `timestamp`) are read in the site's time zone,
+    unless they include an offset, such as `2026-12-21T10:00:00-05:00`.
+
+    ## Errors
+
+    Version 1 errors have this shape, with the matching HTTP status:
+
+    ```json
+    { "error": { "code": "validation_failed", "message": "severity must be ..." } }
+    ```
+
+    ## Auditing
+
+    Each write is recorded in the audit log under the key's owner. If the audit log
+    cannot be written, the request is refused with `503` and nothing is changed.
+  contact:
+    name: Status Page project
+    url: https://github.com/kim3-sudo/status-page
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: /api
+    description: This installation of the Status Page.
+tags:
+  - name: Status
+    description: The overall state of the system.
+  - name: Services
+    description: Services and their service groups.
+  - name: Incidents
+    description: Incidents and the updates posted to them.
+  - name: Maintenance
+    description: Planned maintenance windows.
+  - name: Legacy
+    description: The original endpoints. Deprecated.
+security:
+  - bearerAuth: []
+paths:
+  /v1/status:
+    get:
+      tags: [Status]
+      operationId: getStatus
+      summary: Get the overall status
+      description: Returns the worst status across all services, and the status of each service group.
+      x-permission: status:read
+      responses:
+        '200':
+          description: The overall status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+              example:
+                data:
+                  status: { code: MIN, label: Minor Outage, description: "Some systems are experiencing minor outages." }
+                  groups:
+                    - { id: 1, name: Core, status: { code: MIN, label: Minor Outage } }
+                    - { id: 2, name: Customer, status: { code: OPE, label: Operational } }
+                  generated_at: '2026-12-21T15:00:00Z'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /v1/service-groups:
+    get:
+      tags: [Services]
+      operationId: listServiceGroups
+      summary: List service groups
+      x-permission: services:read
+      responses:
+        '200':
+          description: The service groups, in name order.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/ServiceGroup' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /v1/services:
+    get:
+      tags: [Services]
+      operationId: listServices
+      summary: List services
+      description: Returns every service with its current status and its uptime over the status page's window.
+      x-permission: services:read
+      parameters:
+        - name: group_id
+          in: query
+          required: false
+          description: Only return services in this group.
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: The services, in name order.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Service' }
+                  meta:
+                    $ref: '#/components/schemas/WindowMeta'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /v1/services/{id}:
+    get:
+      tags: [Services]
+      operationId: getService
+      summary: Get a service
+      description: Returns one service, with the incidents that started in the uptime window.
+      x-permission: services:read
+      parameters:
+        - $ref: '#/components/parameters/ServiceId'
+      responses:
+        '200':
+          description: The service.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '#/components/schemas/Service'
+                      - type: object
+                        required: [recent_incidents]
+                        properties:
+                          recent_incidents:
+                            type: array
+                            items: { $ref: '#/components/schemas/IncidentSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/incidents:
+    get:
+      tags: [Incidents]
+      operationId: listIncidents
+      summary: List incidents
+      description: Returns incidents, newest first. Use `status` and `service_id` to filter them, and `limit` and `offset` to page through them.
+      x-permission: incidents:read
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: "`open` for incidents not yet resolved, `resolved` for the rest, `all` for both. Defaults to `all`."
+          schema: { type: string, enum: [open, resolved, all], default: all }
+        - name: service_id
+          in: query
+          required: false
+          description: Only return incidents that affect this service.
+          schema: { type: integer, minimum: 1 }
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: One page of incidents.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/IncidentSummary' }
+                  meta:
+                    type: object
+                    required: [total, limit, offset]
+                    properties:
+                      total: { type: integer, description: "The number of incidents that match, across all pages." }
+                      limit: { type: integer }
+                      offset: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    post:
+      tags: [Incidents]
+      operationId: createIncident
+      summary: Create an incident
+      description: |
+        Opens an incident with its first update. The incident's status is the status of that update.
+        The affected services are set to the severity you give.
+      x-permission: incidents:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateIncident' }
+            example:
+              title: Checkout errors for some customers
+              status: INV
+              update: We are investigating reports of failed payments.
+              severity: MAJ
+              services: [3, 7]
+          application/x-www-form-urlencoded:
+            schema: { $ref: '#/components/schemas/CreateIncident' }
+      responses:
+        '201':
+          description: The incident was created. Its address is in the `Location` header.
+          headers:
+            Location:
+              description: The address of the new incident.
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/IncidentDetail' }
+        '400': { $ref: '#/components/responses/MalformedJson' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '503': { $ref: '#/components/responses/AuditUnavailable' }
+  /v1/incidents/{id}:
+    get:
+      tags: [Incidents]
+      operationId: getIncident
+      summary: Get an incident
+      description: Returns one incident with all of its updates, newest first.
+      x-permission: incidents:read
+      parameters:
+        - $ref: '#/components/parameters/IncidentId'
+      responses:
+        '200':
+          description: The incident.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/IncidentDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/incidents/{id}/updates:
+    post:
+      tags: [Incidents]
+      operationId: addIncidentUpdate
+      summary: Add an update to an incident
+      description: |
+        Posts an update. The incident takes this update's status only when the update is the newest one,
+        so an update dated earlier than the latest does not change the incident's current status.
+      x-permission: incidents:write
+      parameters:
+        - $ref: '#/components/parameters/IncidentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateUpdate' }
+            example:
+              status: MON
+              update: A fix is in place and we are monitoring it.
+          application/x-www-form-urlencoded:
+            schema: { $ref: '#/components/schemas/CreateUpdate' }
+      responses:
+        '201':
+          description: The update was added. The response is the incident with its updates.
+          headers:
+            Location:
+              description: The address of the incident.
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/IncidentDetail' }
+        '400': { $ref: '#/components/responses/MalformedJson' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '503': { $ref: '#/components/responses/AuditUnavailable' }
+  /v1/maintenance:
+    post:
+      tags: [Maintenance]
+      operationId: scheduleMaintenance
+      summary: Schedule planned maintenance
+      description: |
+        Creates a maintenance incident. While the window has not ended, the affected services show
+        planned maintenance. Once the end time has passed, the incident is resolved.
+      x-permission: incidents:write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateMaintenance' }
+            example:
+              title: Database upgrade
+              message: The reporting database will be upgraded. Reports may be unavailable.
+              start: '2027-01-10 02:00'
+              end: '2027-01-10 04:00'
+              services: [5]
+          application/x-www-form-urlencoded:
+            schema: { $ref: '#/components/schemas/CreateMaintenance' }
+      responses:
+        '201':
+          description: The maintenance was scheduled. Its address is in the `Location` header.
+          headers:
+            Location:
+              description: The address of the new maintenance incident.
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/IncidentDetail' }
+        '400': { $ref: '#/components/responses/MalformedJson' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '503': { $ref: '#/components/responses/AuditUnavailable' }
+  /incident/:
+    get:
+      deprecated: true
+      tags: [Legacy]
+      operationId: legacyListIncidents
+      summary: "Legacy: list incidents"
+      description: |
+        Deprecated. Use `GET /v1/incidents`. With `incident_id`, returns the updates of one incident
+        instead. Needs `incidents:read`.
+
+        The key may be sent in the `Authorization` header (preferred), in the `authkey` form field,
+        or in an `authkey` URL parameter. The URL parameter is deprecated and is logged as a warning.
+      parameters:
+        - name: incident_id
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The incidents, or the updates of one incident.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      deprecated: true
+      tags: [Legacy]
+      operationId: legacyCreateIncident
+      summary: "Legacy: create an incident"
+      description: |
+        Deprecated. Use `POST /v1/incidents`. Send form fields. `type` must be `incident`.
+        Needs `incidents:write`.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: { type: string, enum: [incident] }
+                incident_description: { type: string }
+                incident_status: { type: string }
+                incident_update: { type: string }
+                outage_severity: { type: string, enum: [MAJ, MIN, DEG] }
+                affected_services:
+                  type: array
+                  items: { type: integer }
+                authkey: { type: string, description: "The API key, if not sent in the Authorization header." }
+      responses:
+        '200':
+          description: The incident was created.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '400':
+          description: A field is missing or wrong.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /service/:
+    get:
+      deprecated: true
+      tags: [Legacy]
+      operationId: legacyGetService
+      summary: "Legacy: get service status"
+      description: |
+        Deprecated. Use `GET /v1/status` or `GET /v1/services`. Without `service_id`, returns the overall
+        status. With `service_id`, returns one service. Needs `services:read`.
+      parameters:
+        - name: service_id
+          in: query
+          required: false
+          schema: { type: integer }
+      responses:
+        '200':
+          description: The overall status, or one service.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404':
+          description: No service has that id.
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: The API key, in the `Authorization` header as `Bearer <key>`.
+  parameters:
+    ServiceId:
+      name: id
+      in: path
+      required: true
+      description: The service's id.
+      schema: { type: integer, minimum: 1 }
+    IncidentId:
+      name: id
+      in: path
+      required: true
+      description: The incident's id.
+      schema: { type: integer, minimum: 1 }
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: The most incidents to return in one page.
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    Offset:
+      name: offset
+      in: query
+      required: false
+      description: The number of incidents to skip.
+      schema: { type: integer, minimum: 0, default: 0 }
+  responses:
+    MalformedJson:
+      description: The body is not valid JSON, or it is not a JSON object.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    UnsupportedMediaType:
+      description: The body is not JSON or form data.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: No valid API key was sent in the `Authorization` header.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string, enum: [Bearer] }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: The key does not have the permission this endpoint needs.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: No such item.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationFailed:
+      description: A value is missing or not allowed. The message says which.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    AuditUnavailable:
+      description: The audit log could not be written, so nothing was changed. Try again later.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [not_found, method_not_allowed, unauthorized, forbidden, validation_failed, malformed_json, unsupported_media_type, internal_error]
+            message:
+              type: string
+    ServiceStatus:
+      type: object
+      required: [code, label]
+      properties:
+        code:
+          type: string
+          enum: [OPE, DEG, PLA, MIN, MAJ]
+          description: "OPE operational, DEG degraded, PLA planned maintenance, MIN minor outage, MAJ major outage."
+        label:
+          type: string
+        description:
+          type: string
+    IncidentStatus:
+      type: object
+      required: [code, label]
+      properties:
+        code:
+          type: string
+          enum: [IDE, INV, MON, PLA, RES]
+          description: "IDE identified, INV investigating, MON monitoring, PLA planned maintenance, RES resolved."
+        label:
+          type: string
+    StatusResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [status, groups, generated_at]
+          properties:
+            status: { $ref: '#/components/schemas/ServiceStatus' }
+            groups:
+              type: array
+              items: { $ref: '#/components/schemas/ServiceGroupStatus' }
+            generated_at: { type: string, format: date-time }
+    ServiceGroupStatus:
+      type: object
+      required: [id, name, status]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        status: { $ref: '#/components/schemas/ServiceStatus' }
+    ServiceGroup:
+      type: object
+      required: [id, name, status, service_ids]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        status: { $ref: '#/components/schemas/ServiceStatus' }
+        service_ids:
+          type: array
+          items: { type: integer }
+    Service:
+      type: object
+      required: [id, name, group_id, status, uptime_percent]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        link: { type: [string, 'null'], format: uri }
+        group_id: { type: integer }
+        status: { $ref: '#/components/schemas/ServiceStatus' }
+        uptime_percent:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: The share of the window the service was not down, from 0 to 100. Only major and minor outages count against it.
+    WindowMeta:
+      type: object
+      required: [window_start, window_end, total]
+      properties:
+        window_start: { type: string, format: date-time, description: "The start of the uptime window." }
+        window_end: { type: string, format: date-time, description: "The end of the uptime window, which is the time of the request." }
+        total: { type: integer }
+    IncidentSummary:
+      type: object
+      required: [id, title, status, started_at, services]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        status: { $ref: '#/components/schemas/IncidentStatus' }
+        started_at: { type: [string, 'null'], format: date-time, description: "When the incident's first update was posted. Null when it has no updates." }
+        services:
+          type: array
+          items:
+            type: object
+            required: [id, severity]
+            properties:
+              id: { type: integer }
+              severity: { type: string, enum: [MAJ, MIN, DEG, PLA], description: "The severity this incident gives the service." }
+    IncidentUpdate:
+      type: object
+      required: [id, timestamp, status, body_html]
+      properties:
+        id: { type: integer }
+        timestamp: { type: string, format: date-time }
+        status: { $ref: '#/components/schemas/IncidentStatus' }
+        body_html:
+          type: string
+          description: The update's text as HTML. The HTML has been cleaned to a safe set of tags on write.
+    IncidentDetail:
+      allOf:
+        - $ref: '#/components/schemas/IncidentSummary'
+        - type: object
+          required: [updates]
+          properties:
+            updates:
+              type: array
+              description: Every update, newest first.
+              items: { $ref: '#/components/schemas/IncidentUpdate' }
+    CreateIncident:
+      type: object
+      required: [title, status, update, severity, services]
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          description: The incident's title.
+        status:
+          type: string
+          description: The incident's first status code. See IncidentStatus.
+          examples: [INV]
+        update:
+          type: string
+          maxLength: 2000
+          description: The first update's text. It may contain a limited set of HTML tags.
+        severity:
+          type: string
+          enum: [MAJ, MIN, DEG]
+          description: "How badly the affected services are hit: MAJ major outage, MIN minor outage, DEG degraded."
+        services:
+          type: array
+          minItems: 1
+          items: { type: integer, minimum: 1 }
+          description: The ids of the affected services. Each must exist.
+        start:
+          type: string
+          description: When the incident started, as a date and time. Defaults to now.
+          examples: ['2026-12-21 14:30']
+    CreateUpdate:
+      type: object
+      required: [status, update]
+      properties:
+        status:
+          type: string
+          description: The status the incident moves to. See IncidentStatus.
+          examples: [MON]
+        update:
+          type: string
+          maxLength: 2000
+          description: The update's text. It may contain a limited set of HTML tags.
+        timestamp:
+          type: string
+          description: When the update was posted, as a date and time. Defaults to now.
+    CreateMaintenance:
+      type: object
+      required: [title, message, start, end, services]
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        message:
+          type: string
+          maxLength: 2000
+          description: The text shown to visitors for this maintenance.
+        start:
+          type: string
+          description: When the maintenance starts, as a date and time.
+        end:
+          type: string
+          description: When the maintenance ends. Must be after the start.
+        services:
+          type: array
+          minItems: 1
+          items: { type: integer, minimum: 1 }

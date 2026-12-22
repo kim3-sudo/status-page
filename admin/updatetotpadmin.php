@@ -24,10 +24,8 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'users:credentials');
 include('../templates/_header.php');
-if ($_SESSION['suflag'] != 1) {
-  die('Forbidden');
-}
 require_once('../vendor/autoload.php');
 use OTPHP\TOTP;
 writeToLog($db, 'TOTP settings were changed', $_SESSION['id']);

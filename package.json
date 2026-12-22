@@ -1,0 +1,12 @@
+{
+  "devDependencies": {
+    "@redocly/cli": "^2.98.0"
+  },
+  "name": "status-page-docs",
+  "private": true,
+  "description": "Builds the Status Page API reference from docs/api/openapi.yaml.",
+  "scripts": {
+    "docs:lint": "redocly lint docs/api/openapi.yaml",
+    "docs:build": "redocly build-docs docs/api/openapi.yaml -o docs/api/index.html"
+  }
+}

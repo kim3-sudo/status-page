@@ -1,0 +1,5 @@
+# Settings for the Redocly CLI (npm run docs:lint and docs:build).
+rules:
+  # The legacy endpoints are directories on the server (api/incident/ and api/service/),
+  # so their paths keep the trailing slash. Removing it would document a different URL.
+  no-path-trailing-slash: off

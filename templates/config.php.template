@@ -31,5 +31,13 @@ define('DB_SERVER', 'localhost');
 define('DB_USERNAME', '');
 define('DB_PASSWORD', '');
 define('DB_NAME', '');
+// Optional. Where the encryption key for stored secrets lives. Keep it outside the web
+// root if you can. The default is templates/secrets.php.
+// define('SECRETS_KEY_FILE', '/etc/status-page/secrets.php');
+
+// Optional. The SMTP password, kept out of the database. When this is defined, the
+// password field on the Email page is ignored.
+// define('MAIL_PASSWORD', '');
+
 // The database connection is opened by lib/bootstrap.php, not here.
 ?>

@@ -24,6 +24,7 @@ require_once __DIR__ . '/../lib/db.php';
 require_once __DIR__ . '/../lib/html.php';
 require_once __DIR__ . '/../lib/db_helpers.php';
 require_once __DIR__ . '/../lib/version.php';
+require_once __DIR__ . '/../lib/mailer.php';
 
 // Settings that exist from the start but have no value until an admin sets one.
 const INSTALL_EMPTY_SETTINGS = [
@@ -106,7 +107,7 @@ $settings = [
   'incident_to_show_timerange' => '90',
   'audit_policy' => 'strict',
   'log_retention_days' => '90',
-];
+] + mailDefaultSettings();
 foreach (INSTALL_EMPTY_SETTINGS as $key) {
   $settings[$key] = null;
 }

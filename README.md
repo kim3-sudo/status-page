@@ -63,7 +63,7 @@ composer install
 
 ## Upgrading
 
-Some database upgrades cannot be undone. Version 0.3.1 removes the plaintext API keys, and version 0.3.2 drops two columns that are no longer used. Once `php upgrade.php` has applied them, an older release cannot run against the database. Back up first and keep the backup until you have confirmed the new version works.
+Some database upgrades cannot be undone. Version 0.3.1 removes the plaintext API keys, and version 0.3.2 drops two columns that are no longer used. Once `php upgrade.php` has applied 0.3.1 or 0.3.2, an older release cannot run against the database. Back up first and keep the backup until you have confirmed the new version works. Version 0.3.3 only adds a table and a column, so an older release can still run. Every existing admin keeps the permissions they had. A superuser can narrow them afterwards. Version 0.4.0 (Black Creek) only adds tables and settings, so an older release can still run. Admins who manage services receive the new `monitors:manage` permission. A superuser can narrow it afterwards.
 
 To upgrade an existing install in place:
 
@@ -103,6 +103,77 @@ Earlier releases took the key from an `authkey` URL parameter. That still works 
 If Apache passes PHP through CGI or FastCGI, it does not forward the `Authorization` header by default. Add `CGIPassAuthorization On` to the virtual host. With nginx and PHP-FPM, add `fastcgi_param HTTP_AUTHORIZATION $http_authorization;` to the PHP location block.
 
 The incident API's list response still includes `incident_describes_ids`, a comma-separated list of affected service IDs. It is now built from the `incident_service` table. Service status (`service_status_short`) is no longer stored; it is computed when the API is called.
+
+### REST API (version 1)
+
+Version 1 of the API lives under `/api/v1`. It reads and writes services, service groups, incidents, updates and maintenance, and it returns JSON. The full reference is in [`docs/api/index.html`](docs/api/index.html) (also served at `/docs/api/`). It is built from [`docs/api/openapi.yaml`](docs/api/openapi.yaml).
+
+Authenticate with the `Authorization` header only. Version 1 refuses keys in a URL or a form field.
+
+```bash
+curl -H "Authorization: Bearer YOUR_API_KEY" https://your-host.tld/api/v1/services
+```
+
+Each key has permissions (scopes), and a key can only use the permissions its owner holds. The endpoints need `status:read`, `services:read`, `incidents:read` or `incidents:write`. Every account can read the status, services and incidents. Creating or changing incidents needs `incidents:write`.
+
+`/api/v1` needs a rewrite to `api/v1/index.php`. Apache uses the `.htaccess` file in that directory, which needs `AllowOverride` enabled. With nginx, add this to the server block:
+
+```nginx
+location /api/v1/ {
+    try_files $uri /api/v1/index.php?$query_string;
+}
+```
+
+To rebuild the reference after editing the spec, run `npm install` once, then `npm run docs:build`. `npm run docs:lint` checks the spec.
+
+## Monitoring
+
+A monitor checks another application's address on a schedule. When the checks fail, or the application answers slowly, the status page marks the service it reports on as degraded or down, before the application is fully down. The monitor's owner gets an email when the state changes. Monitors are managed under Monitoring in the admin portal. This needs the `monitors:manage` permission.
+
+A check is an HTTP GET. It passes when the response is 200 to 399 within the timeout. Each monitor has four settings:
+
+- **Degraded after** failed checks in a row (default 2). This is the early warning.
+- **Down after** failed checks in a row (default 4).
+- **Slow after** a response time in milliseconds (default 2000). Three slow checks in a row mark the service degraded.
+- **Post incidents**. When this is on, the monitor opens an incident on the status page and emails subscribers. When a check passes again, the incident is resolved.
+
+Only `http` and `https` addresses are accepted, and they may not contain a username or password. The server makes these requests itself, so a monitor can reach addresses that only the server can see. Give `monitors:manage` only to people you trust with that.
+
+Checks run from cron. Add this line:
+
+```
+* * * * *  php /var/www/html/monitor-run.php
+```
+
+The script refuses web requests. A lock file stops a slow run from overlapping the next one. Each monitor is checked at its own interval, not on every run.
+
+## Email
+
+Email carries three things: updates to public subscribers, confirmation links, and monitor alerts to the account that owns each monitor. Set it up under System Settings, then Email:
+
+1. Choose an outgoing mail method. `SMTP server` is the usual choice. `Local sendmail` uses the server's own mail program.
+2. Enter the SMTP host, port and encryption. Save, then use **Send a test email to my account** to check it.
+3. Enter the public address of the status page. Subscriptions stay closed until this is set, because the links in each email are built from it.
+
+Messages are queued in the database and sent from cron. Add this line:
+
+```
+* * * * *  php /var/www/html/send-notifications.php
+```
+
+If a message cannot be delivered, it is retried with a delay that doubles each time, from one minute up to four hours. After six failed attempts it is marked failed and stays in the queue for inspection. The script leaves the queue alone while email is off or incomplete, and says why.
+
+The SMTP password is stored in the `settings` table. To keep it out of the database, define `MAIL_PASSWORD` in `templates/config.php`. When it is defined, the password field on the Email page is ignored.
+
+Visitors subscribe from a form on the status page. The form sends a confirmation link, valid for seven days. An address receives updates only after it confirms. Each email has an unsubscribe link, which asks for a button press before it acts. Each address can receive at most one confirmation every ten minutes.
+
+## Secrets
+
+Two secrets are stored in the database: the SMTP password, and each administrator's two-factor (TOTP) secret. Both are encrypted with AES-256-GCM before they are stored. Each value is bound to the setting or user it belongs to, so a copied value does not decrypt elsewhere.
+
+The key is created when you run `php upgrade.php` to 0.4.1, or the first time a secret is saved. It lives in `templates/secrets.php`, and the file returns the key as a PHP value, so a web request for it shows nothing. The file is created readable only by its owner. To keep the key elsewhere, define `SECRETS_KEY_FILE` in `templates/config.php`.
+
+**Back up the key file with your database.** Without it, the SMTP password cannot be read, and nobody who has two-factor sign-in can complete it. The site will not show a secret it cannot decrypt. Two-factor users would have to be re-enrolled by an administrator. Restoring a database backup without its matching key file has the same effect.
 
 ## Audit log retention
 

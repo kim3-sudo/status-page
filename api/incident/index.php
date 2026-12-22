@@ -11,11 +11,16 @@ include('../../lib/api.php');
 require_once __DIR__ . '/../../lib/incidents.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-  $userid = apiAuthenticateRequest($db, 'incident API');
-  if ($userid === null) {
+  $principal = apiAuthenticatePrincipal($db, 'incident API');
+  if ($principal === null) {
     apiUnauthorized();
     exit;
   }
+  if (!apiAllows($db, $principal, 'incidents:read')) {
+    apiForbidden();
+    exit;
+  }
+  $userid = $principal->userId;
 
   header('Content-Type: application/json; charset=utf-8');
   if (isset($_GET['incident_id'])) {
@@ -50,11 +55,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     echo json_encode($data);
   }
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $userid = apiAuthenticateRequest($db, 'incident API');
-  if ($userid === null) {
+  $principal = apiAuthenticatePrincipal($db, 'incident API');
+  if ($principal === null) {
     apiUnauthorized();
     exit;
   }
+  if (!apiAllows($db, $principal, 'incidents:write')) {
+    apiForbidden();
+    exit;
+  }
+  $userid = $principal->userId;
 
   header('Content-Type: application/json; charset=utf-8');
   if (!isset($_POST['type'])) {

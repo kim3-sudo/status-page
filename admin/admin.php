@@ -32,6 +32,7 @@ use OTPHP\TOTP;
 <div class="d-flex flex-column flex-md-row" style="margin-bottom: 40px;" id="actions">
   <nav class="admin-sidebar d-flex flex-column flex-shrink-0 p-3 bg-light" aria-label="Admin">
     <ul class="list-unstyled ps-0">
+<?php if (adminCan($adminActor, 'incidents:write')): ?>
       <li class="mb-1">
         <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#incident-collapse" aria-expanded="true">Incidents and Maintenance</button>
         <div class="collapse show" id="incident-collapse">
@@ -42,6 +43,8 @@ use OTPHP\TOTP;
           </ul>
         </div>
       </li>
+<?php endif; ?>
+<?php if (adminCan($adminActor, 'services:write')): ?>
       <li class="mb-1">
         <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#service-collapse" aria-expanded="false">Services</button>
         <div class="collapse" id="service-collapse">
@@ -51,6 +54,8 @@ use OTPHP\TOTP;
           </ul>
         </div>
       </li>
+<?php endif; ?>
+<?php if (adminCan($adminActor, 'pes:write')): ?>
       <li class="mb-1">
         <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#pes-collapse" aria-expanded="false">Post-Event Summaries</button>
         <div class="collapse" id="pes-collapse">
@@ -59,16 +64,36 @@ use OTPHP\TOTP;
           </ul>
         </div>
       </li>
+<?php endif; ?>
+<?php if (adminCan($adminActor, 'monitors:manage')): ?>
+      <li class="mb-1">
+        <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#monitor-collapse" aria-expanded="false">Monitoring</button>
+        <div class="collapse" id="monitor-collapse">
+          <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#monitors" aria-controls="monitors" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Monitors</button></li>
+          </ul>
+        </div>
+      </li>
+<?php endif; ?>
+<?php if (adminCan($adminActor, 'settings:manage') || adminCan($adminActor, 'users:manage') || adminCan($adminActor, 'apikeys:manage')): ?>
       <li class="mb-1">
         <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#system-collapse" aria-expanded="false">System</button>
         <div class="collapse" id="system-collapse">
           <ul class="btn-toggle-nav list-unstyled fw-normal pb-1 small">
+<?php if (adminCan($adminActor, 'settings:manage')): ?>
             <li><button type="button" data-bs-toggle="collapse" data-bs-target="#systemsettings" aria-controls="systemsettings" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">System Settings</button></li>
+            <li><button type="button" data-bs-toggle="collapse" data-bs-target="#emailsettings" aria-controls="emailsettings" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Email</button></li>
+<?php endif; ?>
+<?php if (adminCan($adminActor, 'users:manage')): ?>
             <li><button type="button" data-bs-toggle="collapse" data-bs-target="#adminuser" aria-controls="adminuser" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Admin Users</button></li>
+<?php endif; ?>
+<?php if (adminCan($adminActor, 'apikeys:manage')): ?>
             <li><button type="button" data-bs-toggle="collapse" data-bs-target="#serviceapikeys" aria-controls="serviceapikeys" aria-expanded="false" class="btn btn-sm border-0 link-body-emphasis d-inline-flex rounded">Service API Keys</button></li>
+<?php endif; ?>
           </ul>
         </div>
       </li>
+<?php endif; ?>
       <li class="border-top my-3" aria-hidden="true"></li>
       <li class="mb-1">
         <button class="btn btn-toggle d-inline-flex align-items-center rounded border-0" data-bs-toggle="collapse" data-bs-target="#account-collapse" aria-expanded="true">Account</button>
@@ -89,16 +114,18 @@ use OTPHP\TOTP;
 <?php
 // Page fragments refuse direct requests unless this is defined.
 define('ADMIN_PORTAL', true);
-include('pageaddincident.php');
-include('pageupdateincident.php');
-include('pagemanageservices.php');
-include('pagemanageservicegroups.php');
-include('pagepes.php');
-include('pageplannedmaintenance.php');
-include('pagesystemsettings.php');
-include('pageadminuser.php');
+if (adminCan($adminActor, 'incidents:write')) { include('pageaddincident.php'); }
+if (adminCan($adminActor, 'incidents:write')) { include('pageupdateincident.php'); }
+if (adminCan($adminActor, 'services:write')) { include('pagemanageservices.php'); }
+if (adminCan($adminActor, 'services:write')) { include('pagemanageservicegroups.php'); }
+if (adminCan($adminActor, 'pes:write')) { include('pagepes.php'); }
+if (adminCan($adminActor, 'incidents:write')) { include('pageplannedmaintenance.php'); }
+if (adminCan($adminActor, 'monitors:manage')) { include('pagemonitors.php'); }
+if (adminCan($adminActor, 'settings:manage')) { include('pagesystemsettings.php'); }
+if (adminCan($adminActor, 'settings:manage')) { include('pagemail.php'); }
+if (adminCan($adminActor, 'users:manage')) { include('pageadminuser.php'); }
 include('pageownpassword.php');
-include('pageadminapikeys.php');
+if (adminCan($adminActor, 'apikeys:manage')) { include('pageadminapikeys.php'); }
 include('pageapikeys.php');
 ?>
   </div>

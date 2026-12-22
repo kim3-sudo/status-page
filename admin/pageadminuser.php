@@ -23,7 +23,8 @@
   SOFTWARE.
 */
 ?>
-<?php require('_guard.php'); ?>
+<?php require('_guard.php');
+adminRequirePermission($db, $adminActor, 'users:manage'); ?>
   <div class="container collapse notransition" id="adminuser" data-bs-parent="#adminpanels">
     <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
     <h1 class="my-3">Admin Users</h1>
@@ -43,6 +44,7 @@
       </div>
       <div class="mb-3">
         <p class="small">A temporary password will be generated when the account is created. The user should change this password on next login.</p>
+        <p class="small">A new account can only read the status, services and incidents through the API. A superuser can grant it more permissions from the user's dialog below.</p>
       </div>
       <button type="submit" class="btn btn-primary">Submit</button>
     </form>

@@ -8,6 +8,7 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'incidents:write');
 include('../templates/_header.php');
 require_once __DIR__ . '/../lib/incidents.php';
 ?>

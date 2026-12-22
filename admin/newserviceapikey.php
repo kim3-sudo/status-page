@@ -24,6 +24,7 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'apikeys:manage');
 include('../templates/_header.php');
 writeToLog($db, 'New service API keys are being generated', $_SESSION['id']);
 ?>
@@ -32,7 +33,12 @@ writeToLog($db, 'New service API keys are being generated', $_SESSION['id']);
     <div class="row">
       <div class="col">
 <?php
-if (isset($_POST['newapikeyname'])) {
+$requestedscopes = is_array($_POST['scopes'] ?? null) ? $_POST['scopes'] : [];
+[$keyscopes, $scopeproblems] = authzValidateKeyScopes($requestedscopes, $adminActor);
+if (isset($_POST['newapikeyname']) && $scopeproblems !== []) {
+  writeToLog($db, 'New service API key refused: requested permissions not allowed', $adminActor->userId, 'WARN');
+  echo '<p>Error: ' . e(implode(' ', $scopeproblems)) . '</p>';
+} elseif (isset($_POST['newapikeyname'])) {
   $characters = '23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ';
   $charactersLength = strlen($characters);
   $randomString = '';
@@ -40,7 +46,8 @@ if (isset($_POST['newapikeyname'])) {
     $randomString .= $characters[random_int(0, $charactersLength - 1)];
   }
   $newapikeyname = $_POST['newapikeyname'];
-  if ($db->tryExecute('INSERT INTO apikeys (apikeys_user_id, apikeys_key_hash, apikeys_is_personal, apikeys_nickname) VALUES (?, ?, ?, ?)', [(int)$_SESSION['id'], apiKeyHash($randomString), 0, $newapikeyname])) {
+  if ($db->tryExecute('INSERT INTO apikeys (apikeys_user_id, apikeys_key_hash, apikeys_is_personal, apikeys_nickname, apikeys_scopes) VALUES (?, ?, ?, ?, ?)', [(int)$_SESSION['id'], apiKeyHash($randomString), 0, $newapikeyname, apiKeyScopesToColumn($keyscopes)])) {
+    writeToLog($db, 'New service API key scopes: ' . implode(',', $keyscopes), $_SESSION['id']);
     writeToLog($db, 'New service API key was generated, new key starts with', $_SESSION['id']);
     writeToLog($db, apiKeyFingerprint($randomString), $_SESSION['id']);
     echo '<p>Your new service API key is ready. Your new API key is <code>' . htmlspecialchars($randomString) . '</code>. Save this key now, as you will not be able to see it again later.</p>';

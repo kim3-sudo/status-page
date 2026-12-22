@@ -18,6 +18,8 @@ require_once __DIR__ . '/apikeys.php';
 require_once __DIR__ . '/status_model.php';
 require_once __DIR__ . '/sanitize.php';
 require_once __DIR__ . '/incidents.php';
+require_once __DIR__ . '/notifications.php';
+require_once __DIR__ . '/monitor.php';
 
 $configfile = __DIR__ . '/../templates/config.php';
 if (!file_exists($configfile)) {

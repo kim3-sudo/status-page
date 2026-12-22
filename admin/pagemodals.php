@@ -24,6 +24,7 @@
 */
 ?>
 <?php require('_guard.php'); ?>
+<?php if (adminCan($adminActor, 'services:write')): ?>
 <?php
 $servicesql = 'SELECT service_id, service_name FROM services';
 $serviceresult = $db->all($servicesql);
@@ -206,6 +207,8 @@ if ($servicegroupresult !== []) {
   echo '';
 }
 ?>
+<?php endif; ?>
+<?php if (adminCan($adminActor, 'users:manage')): ?>
 <?php
 $usersql = 'SELECT user_id, user_last_name, user_first_name, user_email FROM users';
 $userresult = $db->all($usersql);
@@ -234,7 +237,7 @@ foreach ($userresult as $userrow) {
             <input class="form-control" id="updateuser<?=e($userrow['user_id'])?>email" name="updateuseremail" type="email" value="<?=e($userrow['user_email'])?>">
           </div>
 <?php
-if ($_SESSION['suflag'] == '1') {
+if (adminCan($adminActor, 'users:credentials')) {
 ?>
           <div class="mb-3">
             <label for="updateuser<?=e($userrow['user_id'])?>password" class="form-label">Update Password</label>
@@ -246,7 +249,26 @@ if ($_SESSION['suflag'] == '1') {
           <button type="submit" class="btn btn-primary">Submit</button>
         </form>
 <?php
-if ($_SESSION['suflag'] == '1') {
+$grantee = loadPrincipal($db, (int)$userrow['user_id']);
+if (adminCan($adminActor, 'users:grant') && $grantee !== null && !$grantee->superuser):
+?>
+        <form action="updateuserpermissions.php" method="post" class="mt-3">
+          <input type="hidden" name="updateuserid" value="<?=e($userrow['user_id'])?>">
+          <fieldset>
+            <legend class="form-label fs-6">Permissions</legend>
+<?php foreach (authzGrantablePermissions() as $permission): ?>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="permissions[]" value="<?=e($permission)?>" id="user<?=e($userrow['user_id'])?>perm<?=e(str_replace(':', '-', $permission))?>"<?=isset($grantee->grants[$permission]) ? ' checked' : ''?>>
+              <label class="form-check-label" for="user<?=e($userrow['user_id'])?>perm<?=e(str_replace(':', '-', $permission))?>"><?=e(AUTHZ_CATALOGUE[$permission]['label'])?></label>
+            </div>
+<?php endforeach; ?>
+          </fieldset>
+          <p class="small text-muted mt-2">Every account can already read the status, services and incidents through the API. Superusers always hold every permission.</p>
+          <button type="submit" class="btn btn-primary">Save Permissions</button>
+        </form>
+<?php endif; ?>
+<?php
+if (adminCan($adminActor, 'users:credentials')) {
   $enrollment = $db->value('SELECT user_totpenabled FROM users WHERE user_id = ?', [(int)$userrow['user_id']]);
   if ($enrollment == 1) {
 ?>
@@ -268,8 +290,33 @@ if ($_SESSION['suflag'] == '1') {
     </div>
   </div>
 </div>
+<div class="modal fade" id="user<?=e($userrow['user_id'])?>delete" tabindex="-1" aria-labelledby="user<?=e($userrow['user_id'])?>deletelabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="user<?=e($userrow['user_id'])?>deletelabel">Delete Confirmation</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form action="deleteuser.php" method="post">
+          <input type="hidden" name="deleteuserid" value="<?=e($userrow['user_id'])?>">
+          <p>Delete the user <?=e($userrow['user_first_name'])?> <?=e($userrow['user_last_name'])?>?</p>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
 <?php
-$result = $db->all('SELECT apikeys_id, apikeys_nickname FROM apikeys WHERE apikeys_user_id = ?', [(int)$_SESSION['id']]);
+}
+?>
+<?php endif; ?>
+<?php if (adminCan($adminActor, 'apikeys:manage')): ?>
+<?php
+$result = $db->all('SELECT apikeys_id, apikeys_nickname FROM apikeys WHERE apikeys_is_personal = ?', [0]);
 if ($result !== []) {
   foreach ($result as $row) {
 ?>
@@ -297,29 +344,7 @@ if ($result !== []) {
   }
 }
 ?>
-<div class="modal fade" id="user<?=e($userrow['user_id'])?>delete" tabindex="-1" aria-labelledby="user<?=e($userrow['user_id'])?>deletelabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title fs-5" id="user<?=e($userrow['user_id'])?>deletelabel">Delete Confirmation</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form action="deleteuser.php" method="post">
-          <input type="hidden" name="deleteuserid" value="<?=e($userrow['user_id'])?>">
-          <p>Delete the user <?=e($userrow['user_first_name'])?> <?=e($userrow['user_last_name'])?>?</p>
-          <button type="submit" class="btn btn-danger">Delete</button>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Close</button>
-      </div>
-    </div>
-  </div>
-</div>
-<?php
-}
-?>
+<?php endif; ?>
 <div class="modal fade" id="messagestylemodal" tabindex="-1" aria-labelledby="messagestylelabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-fullscreen-lg-down modal-dialog-scrollable">
     <div class="modal-content">

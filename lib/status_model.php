@@ -224,9 +224,10 @@ function loadStatusInputs(Db $db, DateTimeZone $siteZone): array
     }
 
     $updatesByIncident = [];
-    foreach ($db->all('SELECT incident_update_incident_id, incident_update_timestamp, incident_update_utc, incident_update_status_short, incident_update_description FROM incident_update') as $row) {
+    foreach ($db->all('SELECT incident_update_id, incident_update_incident_id, incident_update_timestamp, incident_update_utc, incident_update_status_short, incident_update_description FROM incident_update') as $row) {
         $status = (string)$row['incident_update_status_short'];
         $updatesByIncident[(int)$row['incident_update_incident_id']][] = [
+            'id' => (int)$row['incident_update_id'],
             'ts' => storedTimestampToEpoch((string)$row['incident_update_timestamp'], dbBool($row['incident_update_utc']), $siteZone),
             'status' => $status,
             'status_name' => $statusNames[$status] ?? '',

@@ -46,7 +46,13 @@ if ($_POST['verifytotp'] && TOTP::createFromSecret($_POST['otpsecret'])->verify(
   }
   writeToLog($db, 'Writing the TOTP client secret to the user ledger', $_SESSION['id']);
   $otpsecret = $_POST['otpsecret'];
-  if ($db->tryExecute('UPDATE users SET user_totpsecret = ? WHERE user_id = ?', [$otpsecret, (int)$_SESSION['id']])) {
+  try {
+    $stored = secretStoreValue($otpsecret, secretContextTotp((int)$_SESSION['id']));
+  } catch (SecretException $e) {
+    error_log('status-page: TOTP secret not saved: ' . $e->getMessage());
+    $stored = null;
+  }
+  if ($stored !== null && $db->tryExecute('UPDATE users SET user_totpsecret = ? WHERE user_id = ?', [$stored, (int)$_SESSION['id']])) {
     writeToLog($db, 'TOTP client secret was written', $_SESSION['id']);
     echo '<p>TOTP verification was successful, you are now enrolled in two-factor authentication.</p>';
   } else {

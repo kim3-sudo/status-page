@@ -29,7 +29,7 @@
 // that they come from one place.
 
 if (!defined('SOFTWARE_VERSION')) {
-  define('SOFTWARE_VERSION', '1.2.1 (Wakatomika)');
+  define('SOFTWARE_VERSION', '1.3.0 (Black Creek)');
 }
 
 // DATABASE_VERSION tracks the schema/settings shape, independently of
@@ -42,6 +42,13 @@ if (!defined('SOFTWARE_VERSION')) {
 //        the log_retention_days setting; see install/migrations/0.3.1.php.
 // 0.3.2: services.service_status_short and incident.incident_describes_ids removed;
 //        see install/migrations/0.3.2.php.
+// 0.3.3: user_permissions table, apikeys.apikeys_scopes, and the grants that keep
+//        existing admins' access unchanged; see install/migrations/0.3.3.php.
+// 0.4.0: monitors, notification_queue and subscribers tables, the mail and site_url
+//        settings, and the monitors:manage grant; see install/migrations/0.4.0.php.
+// 0.4.1: monitors choose how their incidents are handled and which statuses to set;
+//        secrets (SMTP password, TOTP secrets) are encrypted with a key file. See
+//        install/migrations/0.4.1.php.
 if (!defined('DATABASE_VERSION')) {
-  define('DATABASE_VERSION', '0.3.2');
+  define('DATABASE_VERSION', '0.4.1');
 }

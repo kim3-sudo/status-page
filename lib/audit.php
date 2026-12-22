@@ -23,6 +23,8 @@
 
 // Requires getSetting() and the Db handle, both provided by lib/db_helpers.php.
 
+require_once __DIR__ . '/authz.php';
+
 /** Raised when strict auditing is on and an audit entry cannot be written. */
 final class AuditException extends RuntimeException
 {
@@ -84,17 +86,18 @@ function auditWrite(Db $db, string $entry, $uid, string $type): bool
 
 /**
  * Validates a settings write before it happens. Returns an error message, or null
- * when the write may proceed. Only superusers may change the audit policy, and
- * only to 'strict' or 'soft'.
+ * when the write may proceed. Changing the audit policy needs the audit:policy
+ * permission (superusers only), and the value must be 'strict' or 'soft'.
  *
- * @param array<string, mixed> $session
+ * @param Principal|array<string, mixed> $actor  The caller. A session array is accepted
+ *                                               for older callers; see authzActor().
  */
-function settingWriteError(string $key, string $value, array $session): ?string
+function settingWriteError(string $key, string $value, Principal|array $actor): ?string
 {
     if ($key !== AUDIT_POLICY_SETTING) {
         return null;
     }
-    if ((int)($session['suflag'] ?? 0) !== 1) {
+    if (!authzCan(authzActor($actor), 'audit:policy')) {
         return 'Only superusers can change the audit policy.';
     }
     if (!in_array($value, [AUDIT_POLICY_STRICT, AUDIT_POLICY_SOFT], true)) {

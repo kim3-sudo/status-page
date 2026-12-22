@@ -199,6 +199,23 @@ if ($publicIncidents === []) {
   </div>
 </div>
 
+<?php if (siteBaseUrl($db) !== ''): ?>
+<div class="container mb-4">
+  <div class="row">
+    <div class="col">
+      <h2 class="h5">Get updates by email</h2>
+      <form action="subscribe.php" method="post" class="row g-2 align-items-end">
+        <div class="col-sm-8 col-md-6">
+          <label class="form-label visually-hidden" for="subscribeemail">Email address</label>
+          <input class="form-control" type="email" id="subscribeemail" name="email" required maxlength="255" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="col-auto"><button class="btn btn-primary" type="submit">Subscribe</button></div>
+      </form>
+      <p class="text-muted small mt-2">We send a link to confirm your address. Every email includes a link to unsubscribe.</p>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
 <div class="container mb-5">
   <div class="row">
     <div class="col pb-3">

@@ -204,6 +204,22 @@ final class Db
         return (int)$count > 0;
     }
 
+    /** True when a table named $table exists in the current database/schema. */
+    public function hasTable(string $table): bool
+    {
+        $this->assertIdentifier($table);
+        $count = $this->driver === 'mysql'
+            ? $this->value(
+                'SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+                [$table]
+            )
+            : $this->value(
+                'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = ?',
+                [$table]
+            );
+        return (int)$count > 0;
+    }
+
     /** True when $table has an index named $index in the current database/schema. */
     public function hasIndex(string $table, string $index): bool
     {

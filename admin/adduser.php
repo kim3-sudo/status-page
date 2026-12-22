@@ -24,6 +24,7 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'users:manage');
 include('../templates/_header.php');
 writeToLog($db, 'Adding a new user by admin', $_SESSION['id']);
 ?>

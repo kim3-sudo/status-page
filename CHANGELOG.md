@@ -1,5 +1,69 @@
 # Changelog
 
+## 1.3.0 (Black Creek)
+
+Database version 0.4.1. Software version 1.3.0 (Black Creek) (`lib/version.php`).
+
+This release also includes the 0.3.3 changes listed below.
+
+### Added
+
+- Monitors (`lib/monitor.php`, `monitor-run.php`). A monitor checks an address over HTTP(S) on a schedule. It marks the service degraded after a few failed checks, down after more, and degraded when responses are slow. Every state change emails the owner. In automatic mode it also opens, updates or resolves an incident. Manage them under Monitoring in the admin portal (`monitors:manage`).
+- Email (`lib/mailer.php`, `lib/notifications.php`, `send-notifications.php`). Outgoing mail uses PHPMailer 7.5 over SMTP or sendmail. Messages are queued in a transactional outbox, so a message is queued only if the change that caused it is saved. Failed sends are retried with backoff, and given up after six attempts. Configure it under System Settings, then Email. Send a test message from there.
+- Public subscribers. A visitor subscribes from the status page and must confirm the address. Confirmed subscribers receive each new incident, update and planned maintenance, with an unsubscribe link in every email.
+- Migration 0.4.0 (`install/migrations/0.4.0.php`) adds the `monitors`, `notification_queue` and `subscribers` tables and the mail settings. It keeps any existing setting values. It grants `monitors:manage` to existing admins who hold `services:write`.
+- `MAIL_PASSWORD` in `templates/config.php` keeps the SMTP password out of the database.
+- Monitors choose how their incidents are handled: notify only, or mark the status page automatically. In automatic mode, each monitor sets the status for the degraded and down states (degraded, minor outage or major outage), and the incident status (investigating, identified or monitoring).
+- Secrets are encrypted at rest. The SMTP password and every TOTP secret are encrypted with AES-256-GCM, using a key in `templates/secrets.php` (or `SECRETS_KEY_FILE`). Each value is bound to its setting or user. See the README, Secrets.
+
+### Changed
+
+- Deleting a service that a monitor reports on is refused, the same as one with incident history.
+- Migration 0.4.1 replaces the monitor publish flag with the handling mode. Existing monitors that published keep marking the status page automatically.
+- The public status page shows a subscribe form once the public address is set.
+- `composer.json` requires `phpmailer/phpmailer` ^7.5.
+
+### Fixed
+
+- The two-factor sign-in wrote the first 14 characters of the TOTP secret into the audit log. It no longer logs any part of the secret.
+
+#### From the 0.3.3 work: API and authorization
+
+- REST API version 1 under `/api/v1` (`api/v1/index.php`, `lib/api_v1.php`). It covers status, service groups, services, incidents, incident updates and planned maintenance, with lists that filter and page, and it returns JSON with a consistent error format.
+- API reference built from an OpenAPI 3.1 spec (`docs/api/openapi.yaml`) with Redocly. Build it with `npm run docs:build`; lint it with `npm run docs:lint`. The rendered page is `docs/api/index.html`.
+- Authorization engine (`lib/authz.php`) on top of the existing authentication. It has a permission catalogue, denies by default, and reads each user's grants from the database on every request, so a revoked grant takes effect at once.
+- Permissions for admin users: `incidents:write`, `services:write`, `pes:write`, `apikeys:manage`, `settings:manage`, `users:manage`, plus the superuser-only `users:credentials`, `users:grant` and `audit:policy`. Each admin page and action checks its permission. A user sees only the panels they may use.
+- A superuser can set a user's permissions from the user's dialog (`admin/updateuserpermissions.php`).
+- API keys can be scoped. The key form lists the permissions the admin holds, and a key can never have more than its owner.
+- Migration 0.3.3 (`install/migrations/0.3.3.php`) adds the `user_permissions` table and `apikeys.apikeys_scopes`. It grants existing non-superuser admins the permissions they already had.
+- Tests for the engine, the v1 router and validation, and a coverage test that fails when an admin entry point has no permission decision.
+
+#### From the 0.3.3 work: changed
+
+- Superuser-only actions (audit policy, changing other users' passwords, resetting their 2FA, and changing permissions) use the authorization engine. They no longer read the session's superuser flag. A session is still required, and it is checked against the database on every request.
+- The legacy `api/incident` and `api/service` endpoints check permissions (`incidents:read`, `incidents:write`, `services:read`). Existing keys keep their owner's permissions, so they behave as before.
+- A non-superuser can no longer change or delete a superuser account, and nobody can delete their own account.
+- New admin accounts start with read-only API access. Other permissions are granted by a superuser.
+- The service key revoke buttons list every service key. Before, they listed only the logged-in admin's own keys, which broke Revoke for keys created by others.
+- The `api/v1` reference documents the permission each endpoint needs and the scopes a key can hold.
+
+#### From the 0.3.3 work: fixed
+
+- The per-user dialogs in the admin portal were rendered once for each user, which duplicated the service key dialogs. They are now rendered once.
+- Keys and users shown in the admin portal are checked on the server, not only hidden in the page.
+
+#### Upgrade notes for 0.3.3
+
+- Back up the database, then run `php upgrade.php`. Migration 0.3.3 is additive. Existing admins keep their access.
+- Node.js is only needed to rebuild the API reference. The site itself does not need it.
+- Apache needs `AllowOverride` for `api/v1/.htaccess`, or the rewrite must go in the virtual host. nginx needs the `try_files` rule shown in the README.
+
+### Upgrade notes
+
+- Back up the database, then run `php upgrade.php`. Migration 0.4.0 is additive. Existing settings keep their values.
+- Migration 0.4.1 creates the encryption key file. Back it up with the database. It encrypts the SMTP password and TOTP secrets in place.
+- After `php upgrade.php`, set up email under System Settings, then add the `monitor-run.php` and `send-notifications.php` lines to cron. Email stays off until it is configured.
+
 ## 1.2.1 ("Wakatomika")
 
 Database version 0.3.2 (unchanged). Software version 1.2.1 (Wakatomika) (`lib/version.php`).

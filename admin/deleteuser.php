@@ -24,6 +24,7 @@
 ?>
 <?php
 require('_guard.php');
+adminRequirePermission($db, $adminActor, 'users:manage');
 include('../templates/_header.php');
 writeToLog($db, 'Deleting user', $_SESSION['id']);
 ?>
@@ -33,13 +34,19 @@ writeToLog($db, 'Deleting user', $_SESSION['id']);
       <div class="col">
 <?php
 $deleteuserid = $_POST['deleteuserid'];
-writeToLog($db, 'Deleting user ' . $deleteuserid, $_SESSION['id']);
-if ($db->tryExecute('DELETE FROM users WHERE user_id = ?', [(int)$deleteuserid])) {
-  writeToLog($db, 'Deleted the user', $_SESSION['id']);
-  echo '<p>Deleted user ' . htmlspecialchars($deleteuserid) . '</p>';
+$refusal = adminUserActionError($db, $adminActor, (int)$deleteuserid, true);
+if ($refusal !== null) {
+  writeToLog($db, 'Refused to delete user ' . $deleteuserid . ': ' . $refusal, $adminActor->userId, 'WARN');
+  echo '<p>Error: ' . e($refusal) . '</p>';
 } else {
-  writeToLog($db, 'Failed to delete the user', $_SESSION['id']);
-  echo '<p>Error: ' . e($db->lastError()) . '</p>';
+  writeToLog($db, 'Deleting user ' . $deleteuserid, $_SESSION['id']);
+  if ($db->tryExecute('DELETE FROM users WHERE user_id = ?', [(int)$deleteuserid])) {
+    writeToLog($db, 'Deleted the user', $_SESSION['id']);
+    echo '<p>Deleted user ' . htmlspecialchars($deleteuserid) . '</p>';
+  } else {
+    writeToLog($db, 'Failed to delete the user', $_SESSION['id']);
+    echo '<p>Error: ' . e($db->lastError()) . '</p>';
+  }
 }
 ?>
       <a href="./" class="btn btn-primary">Admin Portal</a>

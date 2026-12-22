@@ -41,8 +41,13 @@ if (!isset($_POST['email'], $_POST['id'], $_POST['totpcode']) ) {
 writeToLog($db, 'Querying for TOTP token for user ID ' . $_POST['id'], -1);
 $row = $db->one('SELECT user_id, user_first_name, user_last_name, user_issuperuser, user_totpsecret FROM users WHERE user_totpsecret IS NOT NULL AND user_id = ?', [(int)$_POST['id']]);
 if ($row !== null) {
-  $totpsecret = $row['user_totpsecret'];
-  writeToLog($db, 'Verifying TOTP token starting with ' . substr($totpsecret, 0, 14), -1);
+  $totpsecret = null;
+  try {
+    // Decrypted here and never logged. A secret that cannot be read fails the sign-in.
+    $totpsecret = secretReadValue((string)$row['user_totpsecret'], secretContextTotp((int)$row['user_id']));
+  } catch (SecretException $e) {
+    error_log('status-page: TOTP secret unreadable for user ' . $row['user_id'] . ': ' . $e->getMessage());
+  }
   if ($totpsecret) {
     writeToLog($db, 'Query was successful, checking result against POSTed data for match', -1);
     if (TOTP::createFromSecret($totpsecret)->verify($_POST['totpcode'])) {

@@ -1,6 +1,8 @@
 .DS_Store
 .htaccess
 config.php
+# Encryption key for secrets stored in the database. Never commit it.
+templates/secrets.php
 
 composer.phar
 /vendor/
@@ -478,3 +480,6 @@ composer.lock
 *.css.map
 *.sass.map
 *.scss.map
+
+# Node tooling for the API reference (package.json, docs/api)
+node_modules/

@@ -23,7 +23,8 @@
   SOFTWARE.
 */
 ?>
-<?php require('_guard.php'); ?>
+<?php require('_guard.php');
+adminRequirePermission($db, $adminActor, 'settings:manage'); ?>
 <div class="container collapse notransition" id="systemsettings" data-bs-parent="#adminpanels">
   <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
   <h1 class="my-3">System Settings</h1>
@@ -180,7 +181,7 @@ foreach (timezone_identifiers_list() as $timezonerow) {
         <button class="btn btn-primary" type="submit">Submit</button>
       </div>
     </form>
-<?php if ((int)($_SESSION['suflag'] ?? 0) === 1): ?>
+<?php if (adminCan($adminActor, 'audit:policy')): ?>
     <form action="updatesettings.php" method="post">
       <input type="hidden" name="setting_key" id="systemkey-audit_policy" value="audit_policy">
       <label for="auditpolicyupdate" class="form-label">Audit logging</label>

@@ -23,7 +23,8 @@
   SOFTWARE.
 */
 ?>
-<?php require('_guard.php'); ?>
+<?php require('_guard.php');
+adminRequirePermission($db, $adminActor, 'pes:write'); ?>
   <div class="container collapse notransition" id="pes" data-bs-parent="#adminpanels">
     <p class="h6 my-3">Welcome, <?=e($_SESSION['firstname'])?>!</p>
     <h1 class="my-3">Post-Event Summaries</h1>
